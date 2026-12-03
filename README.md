@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".github/assets/logo.png" alt="Alexa via AirPlay logo" width="250">
+</p>
+
 # Alexa via AirPlay
 
 **Turn your Amazon Echos into AirPlay 2 speakers.**
@@ -24,11 +28,41 @@ A small Docker container on your home network runs one AirPlay 2 receiver per Ec
 
 ## Get started
 
-1. **Make one port reachable over HTTPS**: a Cloudflare Tunnel takes about five minutes.
+1. **Make one port reachable over HTTPS**: a Cloudflare Tunnel takes about five minutes. On Home Assistant, use the Cloudflared app, see [below](#home-assistant-public-url-with-the-cloudflared-app).
 2. **Start the container** with `docker compose up -d --build`, or as a Portainer stack. On Home Assistant OS, install it as an app instead: [![Add repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_store.svg)](https://my.home-assistant.io/redirect/supervisor_store/?repository_url=https%3A%2F%2Fgithub.com%2Fmartinkuhl%2Falexa-via-airplay)
 3. **Open the web UI** at `http://<your-server>:8098` and follow the four steps: public URL, Amazon sign-in, your Alexa skill, your Echos.
 
 The **[setup guide](SETUP.md)** takes you through the rest of the setup.
+
+## Home Assistant: public URL with the Cloudflared app
+
+On Home Assistant OS, the recommended way to get the public HTTPS URL is the
+[Cloudflared app](https://github.com/homeassistant-apps/app-cloudflared). It needs no open ports on
+your router, and Cloudflare serves the HTTPS for you. You need a domain that uses Cloudflare for DNS.
+
+1. Install and set up the Cloudflared app as its documentation describes.
+2. In the Cloudflared app's options, add an entry under **Additional hosts** and restart the app. It
+   creates the DNS record itself:
+
+   ```yaml
+   additional_hosts:
+     - hostname: airplay.example.com
+       service: http://172.30.32.1:8099
+   ```
+
+   `172.30.32.1` is the address apps use to reach the Home Assistant host; your Home Assistant's IP
+   address works too. `localhost` does not, because Cloudflared runs in its own container. Use
+   `http://`: Cloudflare already serves HTTPS to the Echo.
+
+3. In the Alexa via AirPlay app, keep the defaults: **Trusted proxies** must include
+   `172.30.33.0/24`, the network the Cloudflared app runs in, and **Public listener address** must
+   stay at `0.0.0.0`. Without the trusted proxy, the bridge can't see your home IP behind the tunnel
+   and refuses the Echo's requests.
+4. Open the web UI and enter `https://airplay.example.com` as the public URL in the first step.
+
+The trusted proxies of this app are separate from the ones in Home Assistant's own HTTP settings,
+which only let Home Assistant itself accept the Cloudflared app. More details, options and known
+limitations are in the app's [documentation](homeassistant/DOCS.md).
 
 ## Limitations
 
