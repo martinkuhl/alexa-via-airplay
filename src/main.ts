@@ -7,6 +7,7 @@ import {
 } from "./app/constants.ts";
 import { wireSessions } from "./app/wiring.ts";
 import { Bridge } from "./bridge/bridge.ts";
+import { applyAddonOptions } from "./config/addon-options.ts";
 import { loadConfig } from "./config/config.ts";
 import { errorMessage } from "./lib/errors.ts";
 import { logger } from "./lib/log.ts";
@@ -36,6 +37,7 @@ function scheduleUrlRechecks(bridge: Bridge, publicServer: PublicServer): void {
 }
 
 async function main(): Promise<void> {
+  applyAddonOptions();
   const config = loadConfig();
   const bridge = new Bridge(config);
   const publicServer = new PublicServer({

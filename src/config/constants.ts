@@ -20,3 +20,13 @@ export const DEFAULT_CLIENT_IP_HEADER = "cf-connecting-ip";
 export const DEFAULT_TRUSTED_PROXIES = "127.0.0.1,::1";
 export const STATE_FILE = "state.json";
 export const ALEXA_SESSION_FILE = "alexa-session.json";
+export const ADDON_OPTIONS_FILE = "options.json";
+export const ADDON_OPTION_ENV: Readonly<Record<string, string>> = {
+  log_level: "LOG_LEVEL",
+  public_base_url: "PUBLIC_BASE_URL",
+  public_bind: "PUBLIC_BIND",
+  client_ip_header: "CLIENT_IP_HEADER",
+  trusted_proxies: "TRUSTED_PROXIES",
+  public_ip_trace_url: "PUBLIC_IP_TRACE_URL",
+  avahi_interfaces: "AVAHI_INTERFACES",
+};

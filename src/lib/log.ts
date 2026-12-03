@@ -2,7 +2,9 @@ type Fields = Record<string, unknown>;
 type Level = "debug" | "info" | "warn" | "error";
 
 const LEVEL_ORDER: Record<Level, number> = { debug: 0, info: 1, warn: 2, error: 3 };
-const threshold = LEVEL_ORDER[(process.env.LOG_LEVEL as Level) || "info"] ?? LEVEL_ORDER.info;
+function threshold(): number {
+  return LEVEL_ORDER[(process.env.LOG_LEVEL as Level) || "info"] ?? LEVEL_ORDER.info;
+}
 
 export interface Logger {
   debug(message: string, fields?: Fields): void;
@@ -24,7 +26,7 @@ function formatFields(fields?: Fields): string {
 }
 
 function write(level: Level, scope: string, message: string, fields?: Fields): void {
-  if (LEVEL_ORDER[level] < threshold) return;
+  if (LEVEL_ORDER[level] < threshold()) return;
   const line = `${new Date().toISOString()} ${level.padEnd(5)} [${scope}] ${message}${formatFields(fields)}`;
   const stream = level === "error" || level === "warn" ? process.stderr : process.stdout;
   stream.write(`${line}\n`);
