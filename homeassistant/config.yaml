@@ -13,10 +13,7 @@ init: false
 host_network: true
 privileged:
   - SYS_NICE
-startup: application
-boot: auto
 webui: "http://[HOST]:[PORT:8098]"
-watchdog: "http://[HOST]:[PORT:8098]/api/health"
 ports:
   8098/tcp: 8098
   8099/tcp: 8099
