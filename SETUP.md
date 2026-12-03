@@ -82,6 +82,8 @@ The first build takes a few minutes.
 
 If your tunnel or proxy runs on the same machine, set the environment variable `PUBLIC_BIND=127.0.0.1`. It keeps the stream port off your network. Everything else has working defaults; see [Configuration and ports](#configuration-and-ports).
 
+**On Home Assistant OS or Supervised**, install the bridge as an app instead of using Docker Compose: add this repository under **Settings → Apps → App store → ⋮ → Repositories**, install **Alexa via AirPlay** and start it. Options, the Cloudflared app as tunnel and known limitations are in [`homeassistant/DOCS.md`](homeassistant/DOCS.md).
+
 ## Step 3: Finish in the web UI
 
 Open **`http://<your server>:8098`** in your browser. The web UI walks you through four steps:

@@ -1,0 +1,45 @@
+---
+configuration:
+  log_level:
+    name: Log-Level
+    description: >-
+      Legt fest, wie ausführlich die App protokolliert. Standard: info.
+  public_base_url:
+    name: Öffentliche Basis-URL
+    description: >-
+      Die HTTPS-URL, die den öffentlichen Port 8099 erreicht, zum Beispiel
+      https://airplay.example.com. Wird meist in der Weboberfläche eingetragen;
+      wenn sie hier gesetzt ist, ist das Feld dort gesperrt.
+  public_bind:
+    name: Adresse des öffentlichen Listeners
+    description: >-
+      Adresse, auf der der öffentliche Port 8099 lauscht. Standard: 0.0.0.0
+      (alle Schnittstellen).
+  client_ip_header:
+    name: Header für die Client-IP
+    description: >-
+      Header, der die Client-Adresse enthält. Er wird nur von den vertrauenswürdigen
+      Proxys akzeptiert. cf-connecting-ip für einen Cloudflare Tunnel, x-real-ip
+      oder x-forwarded-for hinter einem Reverse-Proxy, none für die Adresse der
+      Verbindung selbst. Standard: cf-connecting-ip.
+  trusted_proxies:
+    name: Vertrauenswürdige Proxys
+    description: >-
+      IP-Adressen oder CIDR-Bereiche der Proxys, die den Client-IP-Header setzen
+      dürfen. Der Standard deckt die Cloudflared-App ab (172.30.33.0/24). Diese
+      Einstellung ist unabhängig von trusted_proxies in der configuration.yaml
+      von Home Assistant.
+  public_ip_trace_url:
+    name: URL zur Ermittlung der öffentlichen IP
+    description: >-
+      Darüber erfährt die Bridge ihre eigene öffentliche IP. Die URL muss mit
+      einer Zeile "ip=" antworten. Standard: https://cloudflare.com/cdn-cgi/trace.
+  avahi_interfaces:
+    name: Netzwerkschnittstellen
+    description: >-
+      Kommagetrennte Schnittstellen, auf denen die AirPlay-Empfänger angekündigt
+      werden, zum Beispiel eth0. Standard: die Schnittstelle der Standardroute.
+network:
+  8098/tcp: Weboberfläche
+  8099/tcp: Öffentlicher Stream
+  3456/tcp: Proxy für die Amazon-Anmeldung

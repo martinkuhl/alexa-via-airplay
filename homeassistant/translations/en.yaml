@@ -1,0 +1,43 @@
+---
+configuration:
+  log_level:
+    name: Log level
+    description: >-
+      Controls the level of log details the app provides. Default: info.
+  public_base_url:
+    name: Public base URL
+    description: >-
+      The HTTPS URL that reaches the public port 8099, for example
+      https://airplay.example.com. Usually entered in the web UI instead;
+      setting it here locks it there.
+  public_bind:
+    name: Public listener address
+    description: >-
+      Address the public port 8099 listens on. Default: 0.0.0.0 (all interfaces).
+  client_ip_header:
+    name: Client IP header
+    description: >-
+      Header that carries the client address, believed only from the trusted
+      proxies. cf-connecting-ip for a Cloudflare Tunnel, x-real-ip or
+      x-forwarded-for behind a reverse proxy, none to use the connection's own
+      address. Default: cf-connecting-ip.
+  trusted_proxies:
+    name: Trusted proxies
+    description: >-
+      IP addresses or CIDR ranges of the proxies allowed to set the client IP
+      header. The default covers the Cloudflared app (172.30.33.0/24). This is
+      separate from trusted_proxies in the Home Assistant configuration.yaml.
+  public_ip_trace_url:
+    name: Public IP trace URL
+    description: >-
+      How the bridge learns its own public IP. Must answer with an "ip=" line.
+      Default: https://cloudflare.com/cdn-cgi/trace.
+  avahi_interfaces:
+    name: Network interfaces
+    description: >-
+      Comma-separated interfaces to announce AirPlay receivers on, for example
+      eth0. Default: the interface of the default route.
+network:
+  8098/tcp: Web interface
+  8099/tcp: Public stream
+  3456/tcp: Amazon sign-in proxy

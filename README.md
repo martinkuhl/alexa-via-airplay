@@ -23,7 +23,7 @@ A small Docker container on your home network runs one AirPlay 2 receiver per Ec
 ## Get started
 
 1. **Make one port reachable over HTTPS**: a Cloudflare Tunnel takes about five minutes.
-2. **Start the container** with `docker compose up -d --build`, or as a Portainer stack.
+2. **Start the container** with `docker compose up -d --build`, or as a Portainer stack. On Home Assistant OS, install it as an app instead: [![Add repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_store.svg)](https://my.home-assistant.io/redirect/supervisor_store/?repository_url=https%3A%2F%2Fgithub.com%2Fmartinkuhl%2Falexa-via-airplay)
 3. **Open the web UI** at `http://<your-server>:8098` and follow the four steps: public URL, Amazon sign-in, your Alexa skill, your Echos.
 
 The **[setup guide](SETUP.md)** takes you through the rest of the setup.

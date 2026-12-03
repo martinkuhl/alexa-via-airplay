@@ -1,0 +1,41 @@
+---
+# https://contributors.home-assistant.io/apps/reference/configuration/
+name: Alexa via AirPlay
+version: "0.1.0"
+slug: alexa_via_airplay
+description: Expose Amazon Echo speakers as AirPlay 2 receivers
+url: https://github.com/martinkuhl/alexa-via-airplay
+image: ghcr.io/martinkuhl/alexa-via-airplay
+arch:
+  - aarch64
+  - amd64
+init: false
+host_network: true
+privileged:
+  - SYS_NICE
+startup: application
+boot: auto
+webui: "http://[HOST]:[PORT:8098]"
+watchdog: "http://[HOST]:[PORT:8098]/api/health"
+ports:
+  8098/tcp: 8098
+  8099/tcp: 8099
+  3456/tcp: 3456
+ports_description:
+  8098/tcp: Web interface (home network only)
+  8099/tcp: Public stream (only /play.mp3, publish it over HTTPS)
+  3456/tcp: Amazon sign-in proxy
+options:
+  trusted_proxies:
+    - 127.0.0.1
+    - ::1
+    - 172.30.33.0/24
+schema:
+  log_level: list(debug|info|warn|error)?
+  public_base_url: url?
+  public_bind: str?
+  client_ip_header: str?
+  trusted_proxies:
+    - str
+  public_ip_trace_url: url?
+  avahi_interfaces: str?
