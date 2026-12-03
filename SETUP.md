@@ -73,7 +73,7 @@ The address won't work until the bridge runs; that's the next step.
 Deploy [`docker-compose.yml`](docker-compose.yml) from this repository on your Docker machine, for example as a Portainer stack from this Git repository, or with:
 
 ```bash
-git clone https://github.com/btreitz/alexa-via-airplay.git
+git clone https://github.com/martinkuhl/alexa-via-airplay.git
 cd alexa-via-airplay
 docker compose up -d --build
 ```

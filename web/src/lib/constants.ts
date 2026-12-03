@@ -1,7 +1,7 @@
 import { TEST_SECONDS, TEST_VOLUME } from "@bridge/bridge/constants.ts";
 import type { SkillPart, StepId } from "@/lib/types";
 
-export const REPO_URL = "https://github.com/btreitz/alexa-via-airplay";
+export const REPO_URL = "https://github.com/martinkuhl/alexa-via-airplay";
 export const SETUP_GUIDE_URL = `${REPO_URL}/blob/main/SETUP.md`;
 export const DEVELOPER_CONSOLE_URL = "https://developer.amazon.com/alexa/console/ask";
 

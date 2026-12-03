@@ -2,6 +2,8 @@
 
 **Turn your Amazon Echos into AirPlay 2 speakers.**
 
+> Fork of [btreitz/alexa-via-airplay](https://github.com/btreitz/alexa-via-airplay) that adds a Home Assistant app.
+
 Your Echos show up in the AirPlay menu of your iPhone, iPad and Mac, right next to your other speakers. Pick one or multiple, press play, and the music comes out of the Echo. No Bluetooth pairing, no Alexa app, no "Alexa, connect my phone".
 
 ## Features
