@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api, type SkillResponse } from "@/lib/api";
+import { api, type SkillLocale, type SkillResponse } from "@/lib/api";
 
 export function useSkillFiles(
   enabled: boolean,
   publicBaseUrl: string | null | undefined,
   invocationName: string | undefined,
+  skillLocale: SkillLocale | undefined,
 ): SkillResponse | null {
   const [skill, setSkill] = useState<SkillResponse | null>(null);
 
@@ -20,7 +21,7 @@ export function useSkillFiles(
     return () => {
       cancelled = true;
     };
-  }, [enabled, publicBaseUrl, invocationName]);
+  }, [enabled, publicBaseUrl, invocationName, skillLocale]);
 
   return skill;
 }

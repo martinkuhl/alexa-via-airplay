@@ -10,6 +10,7 @@ export interface Config {
   eventBusPort: number;
   publicBaseUrl?: string;
   avahiInterfaces?: string;
+  launchPhrase?: string;
   manageReceivers: boolean;
   publicIpTraceUrl: string;
   publicIpRefreshSeconds: number;

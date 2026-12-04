@@ -88,12 +88,12 @@ If your tunnel or proxy runs on the same machine, set the environment variable `
 
 Open **`http://<your server>:8098`** in your browser. The web UI walks you through four steps:
 
-| Step               | What you do                                                                                                                                  |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Public URL**     | Enter `https://airplay.<your domain>` and press Check. The bridge sends a request to itself through it.                                      |
-| **Amazon account** | Pick your Amazon site and sign in, including two-step verification.                                                                          |
-| **Alexa skill**    | Create your private skill in the Alexa developer console. The UI shows exactly what to click, and the two files to paste, with copy buttons. |
-| **Echos**          | Turn on the Echos you want in AirPlay, press **Identify** on each, and play the test sound.                                                  |
+| Step               | What you do                                                                                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Public URL**     | Enter `https://airplay.<your domain>` and press Check. The bridge sends a request to itself through it.                                                                              |
+| **Amazon account** | Pick your Amazon site and sign in, including two-step verification.                                                                                                                  |
+| **Alexa skill**    | Choose the language of your Echos, then create your private skill in the Alexa developer console. The UI shows exactly what to click, and the two files to paste, with copy buttons. |
+| **Echos**          | Turn on the Echos you want in AirPlay, press **Identify** on each, and play the test sound.                                                                                          |
 
 Then open the AirPlay menu on your iPhone or Mac: your Echos are there. 🎉
 
@@ -105,12 +105,12 @@ Then open the AirPlay menu on your iPhone or Mac: your Echos are there. 🎉
 
 Start with **Diagnostics** in the web UI: it shows the startup checks, the public URL check and the last requests to the stream, each with the reason it was refused.
 
-| Problem                             | What to check                                                                                                                        |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| The Echo doesn't show up in AirPlay | The startup checks in Diagnostics; whether your iPhone is on the same network (VLANs need mDNS forwarding).                          |
-| The Echo says "there was a problem" | The public URL check; whether the skill code is current (paste it again after changing the URL or rotating the secret).              |
-| The Echo doesn't start by itself    | The Amazon sign-in (sign in again if it expired); the invocation name in the skill must match the one in the web UI.                 |
-| Refusals with `home-ip-mismatch`    | Your Echos reach the internet through another address (VPN, second line): turn off **Only serve this home's public IP** in Settings. |
+| Problem                             | What to check                                                                                                                                   |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Echo doesn't show up in AirPlay | The startup checks in Diagnostics; whether your iPhone is on the same network (VLANs need mDNS forwarding).                                     |
+| The Echo says "there was a problem" | The public URL check; whether the skill code is current (paste it again after changing the URL or rotating the secret).                         |
+| The Echo doesn't start by itself    | The Amazon sign-in (sign in again if it expired); the invocation name and the language in the skill must match the ones in the web UI (step 3). |
+| Refusals with `home-ip-mismatch`    | Your Echos reach the internet through another address (VPN, second line): turn off **Only serve this home's public IP** in Settings.            |
 
 ---
 

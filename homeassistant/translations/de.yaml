@@ -39,6 +39,13 @@ configuration:
     description: >-
       Kommagetrennte Schnittstellen, auf denen die AirPlay-Empfänger angekündigt
       werden, zum Beispiel eth0. Standard: die Schnittstelle der Standardroute.
+  launch_phrase:
+    name: Startbefehl
+    description: >-
+      Ersetzt den Satz, mit dem die Bridge den Skill auf einem Echo startet.
+      {name} steht für den Aufrufnamen, zum Beispiel "starte {name}". Leer lassen:
+      der Satz folgt der Skill-Sprache aus der Weboberfläche ("öffne {name}" auf
+      Deutsch).
 network:
   8098/tcp: Weboberfläche
   8099/tcp: Öffentlicher Stream

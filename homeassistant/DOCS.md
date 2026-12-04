@@ -46,6 +46,21 @@ one lets Home Assistant accept the Cloudflared app; this one lets the bridge bel
 address Cloudflared forwards. Ranges you added there, such as `172.30.232.0/24`, are not needed
 here. Only add ranges whose containers really connect to port 8099.
 
+## Echos in other languages
+
+The bridge starts the skill on an Echo with a spoken-style text command, so it has to use the
+Echo's language. In the web UI, step 3 → **Create**, choose the language of your Echos and use
+it as the skill's primary locale in the Alexa developer console. For German Echos:
+
+1. Choose **German (DE)**. The bridge then says "öffne …" instead of "open …".
+2. Use a German invocation name, for example `meine klangbrücke` or the compound word
+   `klangbrücke`.
+3. Paste the interaction model again, then press **Save** and **Build**.
+4. In step 4, press **Identify** again on each Echo.
+
+If the Echo still doesn't open the skill, try another phrase with the **Launch phrase** option,
+for example `starte {name}`.
+
 ## Configuration
 
 All options are optional.
@@ -59,6 +74,7 @@ All options are optional.
 | `trusted_proxies`     | `127.0.0.1`, `::1`, `172.30.33.0/24`   | Proxies allowed to set that header                      |
 | `public_ip_trace_url` | `https://cloudflare.com/cdn-cgi/trace` | Where the bridge learns its public IP                   |
 | `avahi_interfaces`    | default route's interface              | Interfaces to announce the AirPlay receivers on         |
+| `launch_phrase`       | follows the skill language             | Phrase that starts the skill, e.g. `starte {name}`      |
 
 ## Ports
 

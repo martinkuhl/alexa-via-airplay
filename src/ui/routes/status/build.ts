@@ -11,6 +11,7 @@ function settings({ bridge }: UiContext): Settings {
     publicBaseUrlFromEnv: Boolean(bridge.config.publicBaseUrl),
     publicUrlVerifiedAt: state.publicUrlVerifiedAt ?? null,
     invocationName: state.invocationName,
+    skillLocale: state.skillLocale,
     preset: state.preset,
     idleTimeoutSeconds: state.idleTimeoutSeconds,
     forwardVolume: state.forwardVolume,

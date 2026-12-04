@@ -115,6 +115,10 @@ BRIDGE_URL=http://localhost:8098 pnpm dev:web
   nothing.
 - Changing the stream URL format or signing breaks every pasted skill; the user would have
   to paste the code again.
+- The launch phrase, sample utterances, help text and invocation-name rules come from the
+  per-language table `SKILL_LANGUAGES` in `src/alexa/constants.ts`. The skill language is stored
+  in the state (`skillLocale`, default `en-US`), because `triggerEcho` starts every playback with
+  that phrase.
 - Amazon's API used by `alexa-remote2` is unofficial. Keep its version pinned.
 - `docker-compose.yml` passes each user-facing environment variable explicitly (`VAR: ${VAR:-}`).
   A new variable must be added there and to `.env.example`; empty values count as unset.

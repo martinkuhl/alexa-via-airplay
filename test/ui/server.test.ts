@@ -103,6 +103,29 @@ test("skill files need the public URL and contain the signing secret", async () 
   const skill = await (await fetch(`${base}/api/skill`)).json();
   assert.match(skill.indexJs, new RegExp(bridge.store.get().signingSecret));
   assert.equal(skill.streamUrl, "https://airplay.example.com/play.mp3");
+  assert.equal(skill.skillLocale, "en-US");
+  assert.equal(skill.launchPhrase, "open my sound bridge");
+});
+
+test("the skill language changes the launch phrase and fits the invocation name", async () => {
+  assert.equal((await put({ skillLocale: "xx-XX" })).status, 400);
+  assert.equal((await put({ invocationName: "klangbrücke" })).status, 400);
+  assert.equal((await put({ skillLocale: "de-DE", invocationName: "Klangbrücke" })).status, 200);
+  let skill = await (await fetch(`${base}/api/skill`)).json();
+  assert.equal(skill.launchPhrase, "öffne klangbrücke");
+  assert.match(skill.interactionModel, /"spiel"/);
+  const status = await (await fetch(`${base}/api/status`)).json();
+  assert.equal(status.settings.skillLocale, "de-DE");
+
+  const refused = await put({ skillLocale: "en-US" });
+  assert.equal(refused.status, 409);
+  assert.match((await refused.json()).error, /Change the invocation name first/);
+  assert.equal(bridge.store.get().skillLocale, "de-DE");
+
+  assert.equal((await put({ invocationName: "my sound bridge" })).status, 200);
+  assert.equal((await put({ skillLocale: "en-US" })).status, 200);
+  skill = await (await fetch(`${base}/api/skill`)).json();
+  assert.equal(skill.launchPhrase, "open my sound bridge");
 });
 
 test("rotating the secret changes it", async () => {

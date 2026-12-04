@@ -1,15 +1,29 @@
 "use client";
 
 import type { FormEvent } from "react";
+import { skillLanguage } from "@bridge/alexa/skill/locale.ts";
 import { Disclosure } from "@/components/common/layout/disclosure";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useBridge } from "@/hooks/use-bridge";
 import { useSyncedState } from "@/hooks/use-synced-state";
-import { api } from "@/lib/api";
+import { api, type SkillLocale } from "@/lib/api";
 
-export function InvocationNameForm({ invocationName }: { invocationName: string }) {
+function nameRule(skillLocale: SkillLocale): string {
+  const words = skillLanguage(skillLocale).minWords > 1 ? "Two or more words" : "One or more words";
+  return `${words} in the language of your Echos that no other skill uses.`;
+}
+
+export function InvocationNameForm({
+  invocationName,
+  skillLocale,
+  launchPhrase,
+}: {
+  invocationName: string;
+  skillLocale: SkillLocale;
+  launchPhrase: string | undefined;
+}) {
   const { run } = useBridge();
   const [name, setName, form] = useSyncedState(invocationName);
 
@@ -41,8 +55,9 @@ export function InvocationNameForm({ invocationName }: { invocationName: string 
             </Button>
           </div>
           <FieldDescription>
-            Two or more words that no other skill uses. The bridge says &quot;open {invocationName}
-            &quot; to start the skill. After a change, paste the interaction model again.
+            {nameRule(skillLocale)}{" "}
+            {launchPhrase && <>The bridge says &quot;{launchPhrase}&quot; to start the skill. </>}
+            After a change, paste the interaction model again.
           </FieldDescription>
         </Field>
       </form>

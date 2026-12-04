@@ -7,6 +7,7 @@ import {
   parsePlayback,
   parsePublicUrl,
   parseSigningSecret,
+  parseSkillLocale,
   parseVersion,
 } from "./fields.ts";
 import { parseReceivers } from "./receivers.ts";
@@ -22,6 +23,7 @@ export function parseSettingsFile(input: unknown): { state: State; summary: Impo
 
   parseVersion(raw, problems);
   parseSigningSecret(raw, state, problems);
+  parseSkillLocale(raw, state, problems);
   parseInvocationName(raw, state, problems);
   parsePublicUrl(raw, state, problems);
   parseAmazonPage(raw, state, problems);

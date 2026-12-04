@@ -5,7 +5,7 @@ import type {
   ReceiverStatus,
   SystemHealth,
 } from "../airplay/types.ts";
-import type { AlexaDevice, AlexaState } from "../alexa/types.ts";
+import type { AlexaDevice, AlexaState, SkillLocale } from "../alexa/types.ts";
 import type { ReceiverView, SessionSnapshot } from "../bridge/types.ts";
 import type { HomeIpStatus, PublicUrlResult, Rejection, RequestRecord } from "../public/types.ts";
 import type { Preset } from "../state/types.ts";
@@ -23,6 +23,7 @@ export type {
   ReceiverView,
   RequestRecord,
   SessionSnapshot,
+  SkillLocale,
 };
 export type { ImportSummary, SettingsFile } from "../state/settings-file/types.ts";
 
@@ -31,6 +32,7 @@ export interface Settings {
   publicBaseUrlFromEnv: boolean;
   publicUrlVerifiedAt: string | null;
   invocationName: string;
+  skillLocale: SkillLocale;
   preset: Preset;
   idleTimeoutSeconds: number;
   forwardVolume: boolean;
@@ -70,6 +72,7 @@ export interface DeviceView extends AlexaDevice {
 export interface SkillResponse {
   streamUrl: string;
   invocationName: string;
+  skillLocale: SkillLocale;
   launchPhrase: string;
   indexJs: string;
   interactionModel: string;
@@ -79,6 +82,7 @@ export type SettingsUpdate = Partial<
   Pick<
     Settings,
     | "invocationName"
+    | "skillLocale"
     | "preset"
     | "idleTimeoutSeconds"
     | "forwardVolume"

@@ -1,4 +1,15 @@
 import type { EventEmitter } from "node:events";
+import type { SKILL_LOCALES } from "./constants.ts";
+
+export type SkillLocale = keyof typeof SKILL_LOCALES;
+
+export interface SkillLanguage {
+  launch: string;
+  playSamples: string[];
+  help: string;
+  minWords: number;
+  word: RegExp;
+}
 
 export interface AlexaDeviceRaw {
   serialNumber: string;

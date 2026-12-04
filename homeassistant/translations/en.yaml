@@ -37,6 +37,12 @@ configuration:
     description: >-
       Comma-separated interfaces to announce AirPlay receivers on, for example
       eth0. Default: the interface of the default route.
+  launch_phrase:
+    name: Launch phrase
+    description: >-
+      Replaces the phrase the bridge uses to start the skill on an Echo. {name}
+      stands for the invocation name, for example "starte {name}". Leave empty to
+      follow the skill language set in the web UI ("open {name}" in English).
 network:
   8098/tcp: Web interface
   8099/tcp: Public stream

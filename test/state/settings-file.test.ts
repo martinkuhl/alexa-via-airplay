@@ -12,7 +12,8 @@ function sample(): State {
     publicBaseUrl: "https://airplay.example.com",
     publicUrlVerifiedAt: "2026-10-20T10:00:00.000Z",
     amazonPage: "amazon.de",
-    invocationName: "my sound bridge",
+    invocationName: "meine klangbrücke",
+    skillLocale: "de-DE",
     preset: "custom",
     idleTimeoutSeconds: 90,
     forwardVolume: false,
@@ -45,6 +46,27 @@ test("missing optional values get their defaults", () => {
   assert.equal(state.restrictToHomeIp, true);
   assert.deepEqual(state.receivers, []);
   assert.equal(state.publicBaseUrl, undefined);
+  assert.equal(state.skillLocale, "en-US");
+});
+
+test("the invocation name is checked against the imported skill language", () => {
+  const { signingSecret } = sample();
+  const { state, summary } = parseSettingsFile({
+    signingSecret,
+    skillLocale: "de-DE",
+    invocationName: "Klangbrücke",
+  });
+  assert.equal(state.skillLocale, "de-DE");
+  assert.equal(state.invocationName, "klangbrücke");
+  assert.equal(summary.skillLocale, "de-DE");
+  assert.throws(
+    () => parseSettingsFile({ signingSecret, invocationName: "klangbrücke" }),
+    /invocationName: .*letters a–z/,
+  );
+  assert.throws(
+    () => parseSettingsFile({ signingSecret, skillLocale: "xx-XX" }),
+    /skillLocale: "xx-XX" is not a skill language/,
+  );
 });
 
 test("a preset sets its values; settings from before presets get the preset they match", () => {

@@ -17,13 +17,14 @@ function requirePublicBaseUrl(bridge: Bridge): string {
 export function registerSkillRoutes(router: Router, { bridge, publicServer }: UiContext): void {
   router.add("GET", "/api/skill", (): SkillResponse => {
     const publicBaseUrl = requirePublicBaseUrl(bridge);
-    const { signingSecret, invocationName } = bridge.store.get();
+    const { signingSecret, invocationName, skillLocale } = bridge.store.get();
     return {
       streamUrl: streamUrl(publicBaseUrl),
       invocationName,
-      launchPhrase: launchPhrase(invocationName),
+      skillLocale,
+      launchPhrase: launchPhrase(invocationName, skillLocale, bridge.config.launchPhrase),
       indexJs: skillIndexJs({ publicBaseUrl, secret: signingSecret, invocationName }),
-      interactionModel: interactionModel(invocationName),
+      interactionModel: interactionModel(invocationName, skillLocale),
     };
   });
 

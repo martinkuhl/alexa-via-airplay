@@ -201,7 +201,8 @@ export class Bridge extends EventEmitter {
     if (!this.mapper.isMapped(serial)) await this.waitForMappingTurn(serial);
     this.mapper.noteTrigger(serial);
     this.lastTriggerAt.set(serial, Date.now());
-    const phrase = launchPhrase(this.store.get().invocationName);
+    const { invocationName, skillLocale } = this.store.get();
+    const phrase = launchPhrase(invocationName, skillLocale, this.config.launchPhrase);
     this.log.info("triggering Echo", { serial, phrase });
     await this.alexa.textCommand(serial, phrase);
     return { mapped: this.mapper.isMapped(serial) };

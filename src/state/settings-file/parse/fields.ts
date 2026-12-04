@@ -1,4 +1,5 @@
 import { validateInvocationName } from "../../../alexa/skill/invocation.ts";
+import { isSkillLocale } from "../../../alexa/skill/locale.ts";
 import { normalizeBaseUrl } from "../../../public/url/base-url.ts";
 import { CATCH_UP_MODES } from "../../../airplay/constants.ts";
 import { isObject } from "../../../lib/objects.ts";
@@ -33,10 +34,20 @@ export function parseSigningSecret(raw: RawState, state: State, problems: Proble
   }
 }
 
+export function parseSkillLocale(raw: RawState, state: State, problems: ProblemList): void {
+  if (raw.skillLocale === undefined) return;
+  if (isSkillLocale(raw.skillLocale)) state.skillLocale = raw.skillLocale;
+  else {
+    problems.add(
+      `skillLocale: "${String(raw.skillLocale)}" is not a skill language the bridge knows`,
+    );
+  }
+}
+
 export function parseInvocationName(raw: RawState, state: State, problems: ProblemList): void {
   if (raw.invocationName === undefined) return;
   const name = problems.attempt("invocationName", () =>
-    validateInvocationName(String(raw.invocationName)),
+    validateInvocationName(String(raw.invocationName), state.skillLocale),
   );
   if (name) state.invocationName = name;
 }

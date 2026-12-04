@@ -167,15 +167,60 @@ test("a bridge that can't be reached doesn't change the skill's answers", async 
 });
 
 test("interaction model and launch phrase", () => {
-  const model = JSON.parse(interactionModel("My  Sound Bridge"));
+  const model = JSON.parse(interactionModel("My  Sound Bridge", "en-US"));
   assert.equal(model.interactionModel.languageModel.invocationName, "my sound bridge");
-  assert.equal(launchPhrase("my sound bridge"), "open my sound bridge");
+  assert.ok(model.interactionModel.languageModel.intents[0].samples.includes("play"));
+  assert.equal(launchPhrase("my sound bridge", "en-US"), "open my sound bridge");
+});
+
+test("launch phrase and samples follow the skill language", () => {
+  assert.equal(launchPhrase("Meine Klangbrücke", "de-DE"), "öffne meine klangbrücke");
+  assert.equal(launchPhrase("pont sonore", "fr-CA"), "ouvre pont sonore");
+  assert.equal(launchPhrase("十二星座占い", "ja-JP"), "十二星座占いを開いて");
+  assert.equal(launchPhrase("मेरा स्पीकर", "hi-IN"), "मेरा स्पीकर खोलो");
+  const model = JSON.parse(interactionModel("klangbrücke", "de-DE"));
+  assert.equal(model.interactionModel.languageModel.invocationName, "klangbrücke");
+  assert.ok(model.interactionModel.languageModel.intents[0].samples.includes("spiel"));
+});
+
+test("a launch phrase template replaces the language's phrase", () => {
+  assert.equal(launchPhrase("klangbrücke", "de-DE", "starte {name}"), "starte klangbrücke");
+  assert.equal(
+    launchPhrase("my sound bridge", "en-US", "start {name} now"),
+    "start my sound bridge now",
+  );
 });
 
 test("invocation name validation", () => {
-  assert.throws(() => validateInvocationName("bridge"));
-  assert.throws(() => validateInvocationName("alexa bridge"));
-  assert.throws(() => validateInvocationName("sound bridge 2"));
+  assert.throws(() => validateInvocationName("bridge", "en-US"));
+  assert.throws(() => validateInvocationName("alexa bridge", "en-US"));
+  assert.throws(() => validateInvocationName("sound bridge 2", "en-US"));
+  assert.throws(() => validateInvocationName("open sound bridge", "en-US"));
+});
+
+test("invocation name rules depend on the language", () => {
+  assert.throws(() => validateInvocationName("klangbrücke", "en-US"), /letters a–z/);
+  assert.throws(() => validateInvocationName("meine klangbrücke", "en-US"));
+  assert.equal(validateInvocationName("Klangbrücke", "de-DE"), "klangbrücke");
+  assert.equal(validateInvocationName("pont sonore", "fr-FR"), "pont sonore");
+  assert.throws(() => validateInvocationName("sonore", "fr-FR"), /at least two words/);
+  assert.throws(() => validateInvocationName("öffne klang", "de-DE"), /öffne/);
+  assert.throws(() => validateInvocationName("echo brücke", "de-DE"));
+  assert.throws(() => validateInvocationName("klang 2", "de-DE"));
+});
+
+test("the skill answers help in the Echo's language", async () => {
+  const { handler } = loadSkill(skillIndexJs(options));
+  const help = (locale?: string) =>
+    handler({
+      request: { type: "IntentRequest", locale, intent: { name: "AMAZON.HelpIntent" } },
+      context,
+    }).then((res) => res.response.outputSpeech.text as string);
+  assert.match(await help("de-DE"), /^Dieser Lautsprecher/);
+  assert.match(await help("ja-JP"), /AirPlay を開始/);
+  assert.match(await help("en-GB"), /^This speaker/);
+  assert.match(await help("ar-SA"), /^This speaker/);
+  assert.match(await help(), /^This speaker/);
 });
 
 test("public base URL must be https without query", () => {

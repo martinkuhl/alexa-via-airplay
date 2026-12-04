@@ -29,4 +29,5 @@ export const ADDON_OPTION_ENV: Readonly<Record<string, string>> = {
   trusted_proxies: "TRUSTED_PROXIES",
   public_ip_trace_url: "PUBLIC_IP_TRACE_URL",
   avahi_interfaces: "AVAHI_INTERFACES",
+  launch_phrase: "LAUNCH_PHRASE",
 };

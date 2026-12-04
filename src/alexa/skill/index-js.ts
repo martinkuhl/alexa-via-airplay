@@ -1,7 +1,13 @@
 import { URL_TTL_SECONDS } from "../../public/constants.ts";
-import { SKILL_REPORT_TIMEOUT_MS } from "../constants.ts";
-import type { SkillOptions } from "../types.ts";
+import { DEFAULT_SKILL_LOCALE, SKILL_LOCALES, SKILL_REPORT_TIMEOUT_MS } from "../constants.ts";
+import type { SkillLocale, SkillOptions } from "../types.ts";
 import { streamUrl } from "../../public/url/base-url.ts";
+import { skillLanguage } from "./locale.ts";
+
+function helpTexts(): Record<string, string> {
+  const locales = Object.keys(SKILL_LOCALES) as SkillLocale[];
+  return Object.fromEntries(locales.map((locale) => [locale, skillLanguage(locale).help]));
+}
 
 // The developer console rejects optional chaining and the runtime is Node 16: keep the generated code plain ES5-style.
 export function skillIndexJs({ publicBaseUrl, secret }: SkillOptions): string {
@@ -16,6 +22,8 @@ var STREAM_URL = ${JSON.stringify(streamUrl(publicBaseUrl))};
 var SECRET = ${JSON.stringify(secret)};
 var URL_TTL_SECONDS = ${URL_TTL_SECONDS};
 var REPORT_TIMEOUT_MS = ${SKILL_REPORT_TIMEOUT_MS};
+var DEFAULT_LOCALE = ${JSON.stringify(DEFAULT_SKILL_LOCALE)};
+var HELP = ${JSON.stringify(helpTexts(), null, 2)};
 
 function deviceSuffix(event) {
   var system = (event.context && event.context.System) || {};
@@ -93,6 +101,11 @@ function say(text) {
   return { version: "1.0", response: { shouldEndSession: true, outputSpeech: { type: "PlainText", text: text } } };
 }
 
+function helpText(event) {
+  var locale = (event.request && event.request.locale) || DEFAULT_LOCALE;
+  return HELP[locale] || HELP[DEFAULT_LOCALE];
+}
+
 var EMPTY = { version: "1.0", response: {} };
 
 function pauseByUser(event) {
@@ -114,7 +127,7 @@ function onIntent(event, intentName) {
     case "AMAZON.CancelIntent":
       return pauseByUser(event);
     case "AMAZON.HelpIntent":
-      return say("This speaker plays what you send to it with AirPlay. Start AirPlay on your phone or computer.");
+      return say(helpText(event));
     default:
       return EMPTY;
   }

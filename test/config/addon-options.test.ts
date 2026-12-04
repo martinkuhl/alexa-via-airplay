@@ -28,11 +28,13 @@ test("options map to environment variables, lists become comma-separated", () =>
       public_base_url: " https://airplay.example.com ",
       trusted_proxies: ["127.0.0.1", "172.30.33.0/24"],
       log_level: "debug",
+      launch_phrase: "starte {name}",
     }),
     {
       PUBLIC_BASE_URL: "https://airplay.example.com",
       TRUSTED_PROXIES: "127.0.0.1,172.30.33.0/24",
       LOG_LEVEL: "debug",
+      LAUNCH_PHRASE: "starte {name}",
     },
   );
 });

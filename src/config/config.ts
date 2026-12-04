@@ -1,4 +1,5 @@
 import path from "node:path";
+import { INVOCATION_NAME_PLACEHOLDER } from "../alexa/constants.ts";
 import {
   DEFAULT_AIRPLAY_BASE_PORT,
   DEFAULT_ALEXA_PROXY_PORT,
@@ -23,6 +24,16 @@ function clientIpHeader(): string | null {
   return header === "none" ? null : header;
 }
 
+function launchPhrase(): string | undefined {
+  const template = envString("LAUNCH_PHRASE");
+  if (template !== undefined && !template.includes(INVOCATION_NAME_PLACEHOLDER)) {
+    throw new Error(
+      `LAUNCH_PHRASE must contain ${INVOCATION_NAME_PLACEHOLDER}, e.g. "starte ${INVOCATION_NAME_PLACEHOLDER}", got "${template}"`,
+    );
+  }
+  return template;
+}
+
 export function loadConfig(): Config {
   return {
     dataDir: envString("DATA_DIR") ?? DEFAULT_DATA_DIR,
@@ -36,6 +47,7 @@ export function loadConfig(): Config {
     eventBusPort: envPort("EVENT_BUS_PORT", DEFAULT_EVENT_BUS_PORT),
     publicBaseUrl: envString("PUBLIC_BASE_URL"),
     avahiInterfaces: envString("AVAHI_INTERFACES"),
+    launchPhrase: launchPhrase(),
     manageReceivers: envString("MANAGE_RECEIVERS") !== "false",
     publicIpTraceUrl: envString("PUBLIC_IP_TRACE_URL") ?? DEFAULT_PUBLIC_IP_TRACE_URL,
     publicIpRefreshSeconds: envInteger(

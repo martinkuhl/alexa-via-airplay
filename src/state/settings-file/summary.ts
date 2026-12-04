@@ -6,6 +6,7 @@ export function importSummary(state: State, exportedAt: string | null): ImportSu
     exportedAt,
     publicBaseUrl: state.publicBaseUrl ?? null,
     invocationName: state.invocationName,
+    skillLocale: state.skillLocale,
     amazonPage: state.amazonPage ?? null,
     speakers: state.receivers.map((r) => ({ name: r.name, serial: r.serial })),
     identifiedEchos: new Set(Object.values(state.deviceMap)).size,

@@ -1,6 +1,9 @@
 import { CATCH_UP_MODES } from "../../../airplay/constants.ts";
+import { SKILL_LOCALES } from "../../../alexa/constants.ts";
 import { validateInvocationName } from "../../../alexa/skill/invocation.ts";
+import { isSkillLocale } from "../../../alexa/skill/locale.ts";
 import type { Bridge } from "../../../bridge/bridge.ts";
+import { errorMessage } from "../../../lib/errors.ts";
 import { normalizeBaseUrl } from "../../../public/url/base-url.ts";
 import { PRESETS } from "../../../state/constants.ts";
 import { applyPreset } from "../../../state/presets.ts";
@@ -26,6 +29,35 @@ function publicUrlChange(bridge: Bridge, value: unknown): StateChange {
     }
     s.publicBaseUrl = url;
   };
+}
+
+function skillChanges(body: Body, current: State): StateChange[] {
+  if (body.invocationName === undefined && body.skillLocale === undefined) return [];
+  const locale = body.skillLocale ?? current.skillLocale;
+  if (!isSkillLocale(locale)) {
+    throw new HttpError(
+      400,
+      `Skill language must be one of ${Object.keys(SKILL_LOCALES).join(", ")}`,
+    );
+  }
+  if (body.invocationName !== undefined) {
+    const name = validateInvocationName(String(body.invocationName), locale);
+    return [
+      (s) => {
+        s.skillLocale = locale;
+        s.invocationName = name;
+      },
+    ];
+  }
+  try {
+    validateInvocationName(current.invocationName, locale);
+  } catch (err) {
+    throw new HttpError(
+      409,
+      `"${current.invocationName}" doesn't work in ${SKILL_LOCALES[locale]}: ${errorMessage(err)}. Change the invocation name first.`,
+    );
+  }
+  return [(s) => (s.skillLocale = locale)];
 }
 
 function presetChanges(body: Body, current: State): StateChange[] {
@@ -57,10 +89,7 @@ function presetChanges(body: Body, current: State): StateChange[] {
 export function settingsChanges(bridge: Bridge, body: Body): StateChange[] {
   const changes: StateChange[] = [];
   if (body.publicBaseUrl !== undefined) changes.push(publicUrlChange(bridge, body.publicBaseUrl));
-  if (body.invocationName !== undefined) {
-    const name = validateInvocationName(String(body.invocationName));
-    changes.push((s) => (s.invocationName = name));
-  }
+  changes.push(...skillChanges(body, bridge.store.get()));
   changes.push(...presetChanges(body, bridge.store.get()));
   for (const key of ["restrictToHomeIp", "forwardVolume"] as const) {
     if (body[key] === undefined) continue;

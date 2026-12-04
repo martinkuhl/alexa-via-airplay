@@ -2,14 +2,16 @@ import { CodeBlock } from "@/components/common/code-block";
 import { Instructions } from "@/components/steps/skill/instructions";
 import { InvocationNameForm } from "@/components/steps/skill/invocation-name-form";
 import { LoadingFiles } from "@/components/steps/skill/loading-files";
-import type { SkillResponse } from "@/lib/api";
+import type { SkillLocale, SkillResponse } from "@/lib/api";
 
 export function InteractionModelPart({
   skill,
   invocationName,
+  skillLocale,
 }: {
   skill: SkillResponse | null;
   invocationName: string;
+  skillLocale: SkillLocale;
 }) {
   return (
     <div className="space-y-4">
@@ -23,7 +25,11 @@ export function InteractionModelPart({
       ) : (
         <LoadingFiles />
       )}
-      <InvocationNameForm invocationName={invocationName} />
+      <InvocationNameForm
+        invocationName={invocationName}
+        skillLocale={skillLocale}
+        launchPhrase={skill?.launchPhrase}
+      />
     </div>
   );
 }
