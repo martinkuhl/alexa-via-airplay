@@ -1,0 +1,72 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "rebaseWhen": "behind-base-branch",
+  "labels": ["dependencies"],
+  "commitMessageTopic": "{{depName}}",
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "description": "Raise the version floor with every update, as the package.json files already do",
+      "matchManagers": ["npm"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "engines.node is the oldest supported Node, raised on purpose only",
+      "matchDepTypes": ["engines"],
+      "enabled": false
+    },
+    {
+      "description": "Tooling: merge once CI passes",
+      "matchDepTypes": ["devDependencies", "packageManager"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "minimumReleaseAge": "3 days",
+      "automerge": true
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "automerge": true
+    },
+    {
+      "description": "Build-stage Node image: merge once the image builds",
+      "matchDatasources": ["docker"],
+      "matchDepNames": ["node"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "Node 25+ ships without corepack, which the Dockerfile and CI use to run pnpm",
+      "matchDatasources": ["docker", "node-version"],
+      "matchDepNames": ["node"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Types follow engines.node (>=22.18)",
+      "matchPackageNames": ["@types/node"],
+      "allowedVersions": "<23"
+    },
+    {
+      "description": "typescript-eslint and eslint-config-next support TypeScript <6.1 only",
+      "matchPackageNames": ["typescript"],
+      "matchUpdateTypes": ["minor", "major"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "matchDepNames": ["mikebrady/shairport-sync"],
+      "prBodyNotes": [
+        "Shairport Sync and NQPTP are pinned together: test multi-instance AirPlay 2 on a Linux host before merging."
+      ]
+    },
+    {
+      "matchPackageNames": ["alexa-remote2"],
+      "prBodyNotes": [
+        "Amazon's API is unofficial: test Amazon sign-in and playback before merging, and check that the `alexa-cookie2` patch in `patches/` still applies."
+      ]
+    }
+  ]
+}

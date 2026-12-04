@@ -120,6 +120,9 @@ BRIDGE_URL=http://localhost:8098 pnpm dev:web
   in the state (`skillLocale`, default `en-US`), because `triggerEcho` starts every playback with
   that phrase.
 - Amazon's API used by `alexa-remote2` is unofficial. Keep its version pinned.
+- Renovate (`.github/renovate.json`) merges tooling, Actions and Node build-image updates on its
+  own once CI (`.github/workflows/ci.yaml`) passes. `@types/node` follows `engines.node`;
+  TypeScript stays below 6.1 until typescript-eslint and eslint-config-next support newer versions.
 - `docker-compose.yml` passes each user-facing environment variable explicitly (`VAR: ${VAR:-}`).
   A new variable must be added there and to `.env.example`; empty values count as unset.
 - The Home Assistant app runs the same image. Supervisor's options (`/data/options.json`) are
