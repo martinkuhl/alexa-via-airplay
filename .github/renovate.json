@@ -19,10 +19,14 @@
       "enabled": false
     },
     {
+      "description": "pnpm rejects lockfile entries less than a day old, so let npm releases age first",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
       "description": "Tooling: merge once CI passes",
       "matchDepTypes": ["devDependencies", "packageManager"],
       "matchUpdateTypes": ["minor", "patch"],
-      "minimumReleaseAge": "3 days",
       "automerge": true
     },
     {
