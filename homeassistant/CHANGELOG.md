@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3
 
 - Sharing UDP 5353 with Home Assistant OS's own mDNS no longer counts as a problem. The startup log no longer shows Avahi's "another mDNS stack" and "No NSS support" warnings.
 
