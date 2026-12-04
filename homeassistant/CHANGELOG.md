@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
 
 - An Echo whose skill ID was learned for another speaker is fixed by pressing **Identify** on it. Before, it stayed "Not identified" and its stream was refused with `no-session`.
+- Updated dependencies, including security fixes in the Amazon sign-in proxy and in Next.js.
 
 ## 0.1.1
 

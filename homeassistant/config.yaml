@@ -1,7 +1,7 @@
 ---
 # https://contributors.home-assistant.io/apps/reference/configuration/
 name: Alexa via AirPlay
-version: "0.1.1"
+version: "0.1.2"
 slug: alexa_via_airplay
 description: Expose Amazon Echo speakers as AirPlay 2 receivers
 url: https://github.com/martinkuhl/alexa-via-airplay
