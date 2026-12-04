@@ -7,3 +7,10 @@ allowBuilds:
 
 patchedDependencies:
   alexa-cookie2@5.0.6: patches/alexa-cookie2@5.0.6.patch
+
+# eslint-config-next's plugins run on ESLint 10 but don't declare it yet.
+peerDependencyRules:
+  allowedVersions:
+    eslint-plugin-import>eslint: "10"
+    eslint-plugin-jsx-a11y>eslint: "10"
+    eslint-plugin-react>eslint: "10"
