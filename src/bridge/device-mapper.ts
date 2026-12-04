@@ -27,18 +27,13 @@ export class DeviceMapper {
     this.pending.push({ serial, at: this.now() });
   }
 
-  resolve(d: string): Resolution {
+  resolve(d: string, inUse: (serial: string) => boolean = () => true): Resolution {
     const known = this.store.get().deviceMap[d];
-    if (known) return { serial: known, learned: false };
+    if (known && inUse(known)) return { serial: known, learned: false };
     const candidates = this.pendingUnmapped();
-    if (candidates.length === 0) return { serial: null, reason: "unknown" };
-    if (candidates.length > 1) return { serial: null, reason: "ambiguous" };
-    const serial = candidates[0];
-    this.store.update((s) => {
-      s.deviceMap[d] = serial;
-    });
-    this.pending = this.pending.filter((p) => p.serial !== serial);
-    return { serial, learned: true };
+    if (candidates.length === 1) return this.learn(d, candidates[0], known);
+    if (known) return { serial: known, learned: false };
+    return { serial: null, reason: candidates.length === 0 ? "unknown" : "ambiguous" };
   }
 
   forget(serial: string): void {
@@ -47,6 +42,14 @@ export class DeviceMapper {
         if (mapped === serial) delete s.deviceMap[d];
       }
     });
+  }
+
+  private learn(d: string, serial: string, replaced?: string): Resolution {
+    this.store.update((s) => {
+      s.deviceMap[d] = serial;
+    });
+    this.pending = this.pending.filter((p) => p.serial !== serial);
+    return replaced ? { serial, learned: true, replaced } : { serial, learned: true };
   }
 
   private prune(): void {

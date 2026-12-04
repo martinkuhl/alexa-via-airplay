@@ -1,3 +1,4 @@
+import type { DeviceMatch } from "../../bridge/types.ts";
 import { isValidDeviceId } from "../request/device-id.ts";
 import { logger } from "../../lib/log.ts";
 import { secondsSince, unixSeconds } from "../../lib/time.ts";
@@ -77,25 +78,36 @@ export class StreamHandler {
   }
 
   private selectedReceiver(ctx: RequestContext, d: string): SelectedReceiver | null {
-    const resolution = this.deps.mapper.resolve(d);
+    const resolution = this.deps.mapper.resolve(d, (serial) => this.inUse(serial));
     if (resolution.serial === null) {
       const reason = resolution.reason === "ambiguous" ? "device-ambiguous" : "device-unknown";
       this.requests.refuse(ctx, reason);
       return null;
     }
     const serial = resolution.serial;
-    if (resolution.learned) this.log.info("learned device mapping", { d, serial });
+    this.logLearned(d, resolution);
     const receiver = this.deps.receiverFor(serial);
     if (!receiver) {
       this.requests.refuse(ctx, "not-selected", serial);
       return null;
     }
-    const idleMs = this.deps.store.get().idleTimeoutSeconds * 1000;
-    if (!receiver.sessionActive(idleMs) && !this.deps.recentlyTriggered(serial)) {
+    if (!this.inUse(serial)) {
       this.requests.refuse(ctx, "no-session", receiver.id);
       return null;
     }
     return { serial, receiver };
+  }
+
+  private inUse(serial: string): boolean {
+    const idleMs = this.deps.store.get().idleTimeoutSeconds * 1000;
+    return (
+      this.deps.recentlyTriggered(serial) || !!this.deps.receiverFor(serial)?.sessionActive(idleMs)
+    );
+  }
+
+  private logLearned(d: string, { serial, learned, replaced }: DeviceMatch): void {
+    if (replaced) this.log.info("relearned device mapping", { d, from: replaced, to: serial });
+    else if (learned) this.log.info("learned device mapping", { d, serial });
   }
 
   private serve(ctx: RequestContext, { serial, receiver }: SelectedReceiver): void {

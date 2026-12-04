@@ -50,6 +50,52 @@ test("an already mapped Echo's trigger doesn't block learning another", () => {
   assert.deepEqual(mapper.resolve("NEWDEVICE001"), { serial: "B", learned: true });
 });
 
+test("a known ID whose Echo is idle moves to the one Echo being identified", () => {
+  const store = tempStore();
+  store.update((s) => (s.deviceMap.WRONGLYMAPPED1 = "A"));
+  const mapper = new DeviceMapper(store);
+  mapper.noteTrigger("B");
+  assert.deepEqual(
+    mapper.resolve("WRONGLYMAPPED1", () => false),
+    { serial: "B", learned: true, replaced: "A" },
+  );
+  assert.equal(store.get().deviceMap.WRONGLYMAPPED1, "B");
+  assert.deepEqual(
+    mapper.resolve("WRONGLYMAPPED1", () => false),
+    {
+      serial: "B",
+      learned: false,
+    },
+  );
+});
+
+test("a known ID whose Echo is in use keeps its mapping", () => {
+  const store = tempStore();
+  store.update((s) => (s.deviceMap.KNOWNDEVICE1 = "A"));
+  const mapper = new DeviceMapper(store);
+  mapper.noteTrigger("B");
+  assert.deepEqual(
+    mapper.resolve("KNOWNDEVICE1", (serial) => serial === "A"),
+    {
+      serial: "A",
+      learned: false,
+    },
+  );
+  assert.deepEqual(mapper.pendingUnmapped(), ["B"]);
+});
+
+test("a known ID keeps its mapping without exactly one Echo being identified", () => {
+  const store = tempStore();
+  store.update((s) => (s.deviceMap.KNOWNDEVICE1 = "A"));
+  const mapper = new DeviceMapper(store);
+  const idle = () => false;
+  assert.deepEqual(mapper.resolve("KNOWNDEVICE1", idle), { serial: "A", learned: false });
+  mapper.noteTrigger("B");
+  mapper.noteTrigger("C");
+  assert.deepEqual(mapper.resolve("KNOWNDEVICE1", idle), { serial: "A", learned: false });
+  assert.equal(store.get().deviceMap.KNOWNDEVICE1, "A");
+});
+
 test("forget removes all IDs of an Echo", () => {
   const store = tempStore();
   store.update((s) => Object.assign(s.deviceMap, { X1234: "A", Y1234: "A", Z1234: "B" }));

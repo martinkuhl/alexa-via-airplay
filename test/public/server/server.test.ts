@@ -169,6 +169,31 @@ test("an Echo that isn't selected is 404", async () => {
   await expect404(await play(signedQuery(secret, "BEDROOMDEVICE001", now())));
 });
 
+test("an Echo in session keeps its device ID while another Echo is identified", async () => {
+  mapper.noteTrigger(BED);
+  triggered.add(BED);
+  const reader = await expectStream(await play(signedQuery(secret, BATH_D, now())));
+  await reader.cancel();
+  assert.equal(store.get().deviceMap[BATH_D], BATH);
+});
+
+test("a device ID mapped to an idle Echo moves to the Echo just identified", async () => {
+  const bed = new FakeTarget("bed");
+  targets[BED] = bed;
+  bath.session = false;
+  mapper.noteTrigger(BED);
+  triggered.add(BED);
+  try {
+    const reader = await expectStream(await play(signedQuery(secret, BATH_D, now())));
+    assert.equal(bed.clients.size, 1);
+    await reader.cancel();
+    assert.equal(store.get().deviceMap[BATH_D], BED);
+  } finally {
+    bed.stream.dropAll();
+    delete targets[BED];
+  }
+});
+
 test("one connection per Echo: the newest replaces the old one", async () => {
   const first = await expectStream(await play(signedQuery(secret, BATH_D, now())));
   const second = await expectStream(await play(signedQuery(secret, BATH_D, now())));

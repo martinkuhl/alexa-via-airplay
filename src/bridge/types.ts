@@ -1,8 +1,13 @@
 import type { Receiver } from "../airplay/receiver/receiver.ts";
 import type { CatchUp, ReceiverStatus, RemoteCommand } from "../airplay/types.ts";
 
-export type Resolution =
-  { serial: string; learned: boolean } | { serial: null; reason: "unknown" | "ambiguous" };
+export interface DeviceMatch {
+  serial: string;
+  learned: boolean;
+  replaced?: string;
+}
+
+export type Resolution = DeviceMatch | { serial: null; reason: "unknown" | "ambiguous" };
 
 export interface MqttSettings {
   port: number;
