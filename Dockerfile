@@ -1,11 +1,11 @@
 # Shairport Sync 5.6 and NQPTP 1.2.9 are pinned together by digest: update both
 # deliberately and test multi-instance AirPlay 2 again.
 ARG SHAIRPORT_IMAGE=mikebrady/shairport-sync:5.6@sha256:ff6235d83fa10c78600f4c7c803f33825bd050df3e7c3c60cc94b3572569d6d6
-ARG NODE_BUILD_IMAGE=node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
+ARG NODE_BUILD_IMAGE=node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
 
 FROM ${NODE_BUILD_IMAGE} AS build
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN corepack enable
+RUN npm install -g corepack@0.36.0 && corepack enable
 WORKDIR /build
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

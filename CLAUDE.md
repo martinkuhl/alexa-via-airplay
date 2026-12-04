@@ -54,7 +54,8 @@ and the security model.
 ## Commands
 
 ```bash
-pnpm install
+npm install -g corepack && corepack enable   # once: Node 25+ no longer bundles corepack
+pnpm install        # the pnpm version comes from packageManager in package.json
 pnpm check          # format:check + typecheck + lint + test; run before every commit
 pnpm format         # Prettier, writes in place
 pnpm test           # backend tests only
@@ -121,8 +122,10 @@ BRIDGE_URL=http://localhost:8098 pnpm dev:web
   that phrase.
 - Amazon's API used by `alexa-remote2` is unofficial. Keep its version pinned.
 - Renovate (`.github/renovate.json`) merges tooling, Actions and Node build-image updates on its
-  own once CI (`.github/workflows/ci.yaml`) passes. `@types/node` follows `engines.node`;
-  TypeScript stays below 6.1 until typescript-eslint and eslint-config-next support newer versions.
+  own once CI (`.github/workflows/ci.yaml`) passes. `@types/node` follows `engines.node`.
+- `tsc` is TypeScript 7 (the alias `@typescript/native`). The name `typescript` points to
+  `@typescript/typescript6`, because typescript-eslint and Next.js still need the 6.0 compiler API.
+  Drop that alias once they support TypeScript 7.
 - `docker-compose.yml` passes each user-facing environment variable explicitly (`VAR: ${VAR:-}`).
   A new variable must be added there and to `.env.example`; empty values count as unset.
 - The Home Assistant app runs the same image. Supervisor's options (`/data/options.json`) are

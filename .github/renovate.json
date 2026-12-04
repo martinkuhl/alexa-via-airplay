@@ -7,6 +7,16 @@
   "lockFileMaintenance": {
     "enabled": true
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "corepack versions in the Dockerfile and workflows",
+      "managerFilePatterns": ["/(^|/)Dockerfile$/", "/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": ["corepack@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "corepack",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
       "description": "Raise the version floor with every update, as the package.json files already do",
@@ -42,23 +52,15 @@
       "automerge": true
     },
     {
-      "description": "Node 25+ ships without corepack, which the Dockerfile and CI use to run pnpm",
-      "matchDatasources": ["docker", "node-version"],
-      "matchDepNames": ["node"],
-      "matchUpdateTypes": ["major"],
-      "dependencyDashboardApproval": true
+      "description": "corepack is installed from npm because Node 25+ no longer bundles it",
+      "matchDepNames": ["corepack"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
     },
     {
       "description": "Types follow engines.node (>=22.18)",
       "matchPackageNames": ["@types/node"],
       "allowedVersions": "<23"
-    },
-    {
-      "description": "typescript-eslint and eslint-config-next support TypeScript <6.1 only",
-      "matchPackageNames": ["typescript"],
-      "matchUpdateTypes": ["minor", "major"],
-      "dependencyDashboardApproval": true,
-      "automerge": false
     },
     {
       "matchDepNames": ["mikebrady/shairport-sync"],
