@@ -1,6 +1,6 @@
 import os from "node:os";
 import { DOCKER_BRIDGE_ADDRESS, MDNS_PORT, PTP_PORTS } from "../constants.ts";
-import type { Check } from "../types.ts";
+import type { Check, HostCheckOptions } from "../types.ts";
 import { udpPortFree } from "./udp-port.ts";
 
 async function ptpPortsCheck(): Promise<Check> {
@@ -16,9 +16,17 @@ async function ptpPortsCheck(): Promise<Check> {
   };
 }
 
-async function mdnsCheck(): Promise<Check> {
-  if (await udpPortFree(MDNS_PORT)) {
+export function mdnsCheckResult(portFree: boolean, sharedWithHomeAssistant: boolean): Check {
+  if (portFree) {
     return { name: "mdns", ok: true, message: "No other mDNS responder on this host." };
+  }
+  if (sharedWithHomeAssistant) {
+    return {
+      name: "mdns",
+      ok: true,
+      message:
+        "UDP 5353 is shared with Home Assistant's own mDNS (systemd-resolved, Home Assistant Core). This is expected on Home Assistant OS; Avahi shares the port.",
+    };
   }
   return {
     name: "mdns",
@@ -52,6 +60,10 @@ export function hostNetworkCheck(interfaces = os.networkInterfaces()): Check {
   };
 }
 
-export async function runHostChecks(): Promise<Check[]> {
-  return [hostNetworkCheck(), await ptpPortsCheck(), await mdnsCheck()];
+async function mdnsCheck(sharedWithHomeAssistant: boolean): Promise<Check> {
+  return mdnsCheckResult(await udpPortFree(MDNS_PORT), sharedWithHomeAssistant);
+}
+
+export async function runHostChecks({ homeAssistantApp }: HostCheckOptions): Promise<Check[]> {
+  return [hostNetworkCheck(), await ptpPortsCheck(), await mdnsCheck(homeAssistantApp)];
 }

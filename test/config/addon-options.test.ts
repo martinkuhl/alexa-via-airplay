@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, test } from "node:test";
-import { applyAddonOptions, optionsToEnv } from "../../src/config/addon-options.ts";
+import {
+  applyAddonOptions,
+  isHomeAssistantApp,
+  optionsToEnv,
+} from "../../src/config/addon-options.ts";
 import { tempDir } from "../helpers.ts";
 
 const TOUCHED = ["PUBLIC_BASE_URL", "TRUSTED_PROXIES", "LOG_LEVEL", "AVAHI_INTERFACES"];
@@ -67,4 +71,9 @@ test("a missing or invalid options file is ignored", () => {
   applyAddonOptions(path.join(tempDir(), "missing.json"));
   applyAddonOptions(writeOptions("{not json"));
   assert.equal(process.env.PUBLIC_BASE_URL, undefined);
+});
+
+test("the options file marks the Home Assistant app", () => {
+  assert.equal(isHomeAssistantApp(writeOptions("{}")), true);
+  assert.equal(isHomeAssistantApp(path.join(tempDir(), "missing.json")), false);
 });

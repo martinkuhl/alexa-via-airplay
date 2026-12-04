@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import dgram from "node:dgram";
 import { test } from "node:test";
-import { hostNetworkCheck } from "../../../src/airplay/system/host-checks.ts";
+import { hostNetworkCheck, mdnsCheckResult } from "../../../src/airplay/system/host-checks.ts";
 import { udpPortFree } from "../../../src/airplay/system/udp-port.ts";
 
 test("detects an occupied UDP port", async () => {
@@ -22,4 +22,21 @@ test("bridge network heuristic", () => {
     true,
   );
   assert.equal(hostNetworkCheck({ lo: [], enp3s0: iface("10.0.0.2") }).ok, true);
+});
+
+test("mDNS check: a free port is fine", () => {
+  assert.equal(mdnsCheckResult(true, false).ok, true);
+  assert.equal(mdnsCheckResult(true, true).ok, true);
+});
+
+test("mDNS check: a taken port is a problem outside Home Assistant", () => {
+  const check = mdnsCheckResult(false, false);
+  assert.equal(check.ok, false);
+  assert.match(check.message, /Another mDNS responder/);
+});
+
+test("mDNS check: a taken port is expected in the Home Assistant app", () => {
+  const check = mdnsCheckResult(false, true);
+  assert.equal(check.ok, true);
+  assert.match(check.message, /Home Assistant/);
 });

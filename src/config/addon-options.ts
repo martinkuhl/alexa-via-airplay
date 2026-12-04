@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { readTextIfExists } from "../lib/files.ts";
 import { errorMessage } from "../lib/errors.ts";
@@ -33,6 +34,10 @@ export function applyAddonOptions(file = addonOptionsFile()): void {
   } catch (err) {
     logger("config").warn("ignoring unreadable add-on options", { file, error: errorMessage(err) });
   }
+}
+
+export function isHomeAssistantApp(file = addonOptionsFile()): boolean {
+  return fs.existsSync(file);
 }
 
 function addonOptionsFile(): string {

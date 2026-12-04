@@ -73,6 +73,10 @@ export interface Check {
   message: string;
 }
 
+export interface HostCheckOptions {
+  homeAssistantApp: boolean;
+}
+
 export interface SystemHealth {
   dbus: boolean;
   avahi: boolean;

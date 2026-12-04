@@ -54,7 +54,11 @@ export class Bridge extends EventEmitter {
     this.alexa = new AlexaController(dataPath(config, ALEXA_SESSION_FILE));
     this.mapper = new DeviceMapper(this.store);
     if (config.manageReceivers) {
-      this.system = new SystemServices(config.runDir, config.avahiInterfaces);
+      this.system = new SystemServices(
+        config.runDir,
+        config.avahiInterfaces,
+        config.homeAssistantApp,
+      );
     }
     this.homeIp = new HomeIpMonitor({
       traceUrl: config.publicIpTraceUrl,
@@ -274,7 +278,7 @@ export class Bridge extends EventEmitter {
   }
 
   private async checkHost(): Promise<void> {
-    this.checks = await runHostChecks();
+    this.checks = await runHostChecks({ homeAssistantApp: this.config.homeAssistantApp });
     for (const check of this.checks) {
       (check.ok ? this.log.info : this.log.warn)(`check ${check.name}: ${check.message}`);
     }

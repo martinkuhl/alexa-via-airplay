@@ -12,6 +12,7 @@ export interface Config {
   avahiInterfaces?: string;
   launchPhrase?: string;
   manageReceivers: boolean;
+  homeAssistantApp: boolean;
   publicIpTraceUrl: string;
   publicIpRefreshSeconds: number;
   ipv6PrefixLength: number;

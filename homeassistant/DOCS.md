@@ -90,9 +90,10 @@ The app uses the host network, so these ports are fixed:
 
 ## Known limitations
 
-- The app starts its own mDNS responder (Avahi) and NQPTP. If Home Assistant OS or another app
-  (for example an AirPlay or PTP service) already uses UDP 5353, 319 or 320, the web UI's checks
-  show a warning and AirPlay discovery may be unreliable. Stop the other service in that case.
+- The app starts its own mDNS responder (Avahi) and NQPTP. Home Assistant OS always runs its own
+  mDNS on UDP 5353 (for `homeassistant.local` and discovery); the app shares that port, which is
+  expected. Another app that uses UDP 319 or 320 (for example an AirPlay 2 or PTP service) does
+  conflict: the web UI's checks show a warning, and you have to stop the other app.
 - Home Assistant OS on a virtual machine needs a bridged network adapter, so that the iPhone
   can see the receivers.
 - Never publish port 8098 to the internet.

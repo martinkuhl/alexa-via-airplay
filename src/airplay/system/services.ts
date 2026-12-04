@@ -4,13 +4,13 @@ import { logger } from "../../lib/log.ts";
 import { Supervised } from "../../lib/process/supervised.ts";
 import { waitFor } from "../../lib/time.ts";
 import {
-  AVAHI_LOG_FILTER,
   AVAHI_PID_FILE,
   AVAHI_READY_TIMEOUT_MS,
   DBUS_SOCKET,
   DBUS_START_TIMEOUT_MS,
   NQPTP_BIND_ERROR,
 } from "../constants.ts";
+import { showAvahiLine } from "./avahi-lines.ts";
 import { avahiConfig, defaultRouteInterface } from "./config.ts";
 import type { SystemHealth } from "../types.ts";
 
@@ -18,14 +18,16 @@ export class SystemServices {
   readonly interfaces?: string;
   private readonly log = logger("system");
   private readonly runDir: string;
+  private readonly sharedMdnsExpected: boolean;
   private readonly dbus: Supervised;
   private readonly avahi: Supervised;
   private readonly nqptp: Supervised;
   private readonly problems = new Set<string>();
   private avahiReady = false;
 
-  constructor(runDir: string, interfaces?: string) {
+  constructor(runDir: string, interfaces?: string, sharedMdnsExpected = false) {
     this.runDir = runDir;
+    this.sharedMdnsExpected = sharedMdnsExpected;
     this.interfaces = interfaces || defaultRouteInterface();
     this.dbus = this.createDbus();
     this.avahi = this.createAvahi();
@@ -88,12 +90,7 @@ export class SystemServices {
 
   private onAvahiLine(line: string): boolean {
     if (line.includes("Server startup complete")) this.avahiReady = true;
-    if (line.includes("Detected another IPv4 mDNS stack")) {
-      this.problems.add(
-        "Another mDNS responder (Avahi?) runs on this host. Stop it, or AirPlay discovery may be unreliable.",
-      );
-    }
-    return AVAHI_LOG_FILTER.test(line);
+    return showAvahiLine(line, this.sharedMdnsExpected);
   }
 
   private createNqptp(): Supervised {

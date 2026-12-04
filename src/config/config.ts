@@ -1,5 +1,6 @@
 import path from "node:path";
 import { INVOCATION_NAME_PLACEHOLDER } from "../alexa/constants.ts";
+import { isHomeAssistantApp } from "./addon-options.ts";
 import {
   DEFAULT_AIRPLAY_BASE_PORT,
   DEFAULT_ALEXA_PROXY_PORT,
@@ -49,6 +50,7 @@ export function loadConfig(): Config {
     avahiInterfaces: envString("AVAHI_INTERFACES"),
     launchPhrase: launchPhrase(),
     manageReceivers: envString("MANAGE_RECEIVERS") !== "false",
+    homeAssistantApp: isHomeAssistantApp(),
     publicIpTraceUrl: envString("PUBLIC_IP_TRACE_URL") ?? DEFAULT_PUBLIC_IP_TRACE_URL,
     publicIpRefreshSeconds: envInteger(
       "PUBLIC_IP_REFRESH_SECONDS",

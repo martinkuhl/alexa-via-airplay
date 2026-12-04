@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Sharing UDP 5353 with Home Assistant OS's own mDNS no longer counts as a problem. The startup log no longer shows Avahi's "another mDNS stack" and "No NSS support" warnings.
+
 ## 0.1.2
 
 - An Echo whose skill ID was learned for another speaker is fixed by pressing **Identify** on it. Before, it stayed "Not identified" and its stream was refused with `no-session`.
