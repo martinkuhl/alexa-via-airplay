@@ -136,6 +136,12 @@ BRIDGE_URL=http://localhost:8098 pnpm dev:web
   publish the images otherwise. Supervisor pulls the multi-arch image `ghcr.io/<owner>/alexa-via-airplay:<version>`
   (a manifest over the per-arch `<version>-amd64` and `<version>-aarch64` images).
 
+## Pull requests
+
+Every PR description follows [.github/pull_request_template.md](.github/pull_request_template.md):
+**Summary** (one paragraph), **Why** (the core problem or purpose in plain words) and
+**Evidence** (the tests, by file and name, that prove the change works). No checklist.
+
 ## Never commit
 
 Secrets, `.env`, the `data/` folder, Amazon cookies, signing secrets or

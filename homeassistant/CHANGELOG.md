@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The Amazon sign-in survives a network outage: when the regular session renewal fails, the bridge retries by itself after 1, 5, 15 and then every 60 minutes. Before, the Echos stopped starting by themselves until you signed in again ([upstream #4](https://github.com/btreitz/alexa-via-airplay/pull/4)).
+
 ## 0.1.3
 
 - Sharing UDP 5353 with Home Assistant OS's own mDNS no longer counts as a problem. The startup log no longer shows Avahi's "another mDNS stack" and "No NSS support" warnings.
