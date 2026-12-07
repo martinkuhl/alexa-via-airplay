@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Shairport Sync 5.6.3 (from 5.6), including a security fix for malformed DACP data ([GHSA-vfxr-hxq9-9h35](https://github.com/mikebrady/shairport-sync/security/advisories/GHSA-vfxr-hxq9-9h35)), a fix for AirPlay setup on hosts with many network interfaces, and a fix for audio going silent after about 12.5 hours of play.
+- Updated the web interface's components (Radix UI) and icons (Lucide).
+
 ## 0.1.4
 
 - Each Echo starts the skill in its own language, which the bridge reads from your Amazon account, so Echos in different languages work side by side ([upstream #3](https://github.com/btreitz/alexa-via-airplay/pull/3)). Step 3 lists every language the skill needs, each with its own interaction model: add any missing language to the skill and paste its model. A language other than English (US) that you chose before stays set under **Settings → Language**; pick **Each Echo's own language** there to switch.
