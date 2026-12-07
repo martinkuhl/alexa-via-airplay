@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.5
 
 - Shairport Sync 5.6.3 (from 5.6), including a security fix for malformed DACP data ([GHSA-vfxr-hxq9-9h35](https://github.com/mikebrady/shairport-sync/security/advisories/GHSA-vfxr-hxq9-9h35)), a fix for AirPlay setup on hosts with many network interfaces, and a fix for audio going silent after about 12.5 hours of play.
 - Updated the web interface's components (Radix UI) and icons (Lucide).
