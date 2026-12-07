@@ -1,4 +1,3 @@
-import { SKILL_LOCALES } from "@bridge/alexa/constants.ts";
 import { DefinitionList } from "@/components/common/layout/definition-list";
 import type { ImportSummary as Summary } from "@/lib/api";
 import type { Fact } from "@/lib/types";
@@ -14,7 +13,6 @@ function summaryFacts(summary: Summary): Fact[] {
     ["Public URL", summary.publicBaseUrl ?? "Not set"],
     ["Amazon site", summary.amazonPage ?? "Not set"],
     ["Skill invocation name", `"${summary.invocationName}"`],
-    ["Skill language", SKILL_LOCALES[summary.skillLocale]],
     ["Speakers", speakersText(summary)],
   ];
   if (summary.exportedAt) rows.unshift(["Exported", new Date(summary.exportedAt).toLocaleString()]);

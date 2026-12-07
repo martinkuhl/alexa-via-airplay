@@ -1,6 +1,7 @@
 import { readTextIfExists, writeFileAtomic } from "../lib/files.ts";
 import { STATE_FILE_MODE } from "./constants.ts";
 import { defaults } from "./defaults.ts";
+import { migrateSkillLocale } from "./legacy.ts";
 import { applyStoredPreset } from "./presets.ts";
 import type { State } from "./types.ts";
 
@@ -47,8 +48,9 @@ export class StateStore {
   private readStored(): Partial<State> {
     const text = readTextIfExists(this.file);
     if (text === undefined) return {};
+    let stored: Partial<State>;
     try {
-      return JSON.parse(text);
+      stored = JSON.parse(text);
     } catch (err) {
       throw new Error(
         `${this.file} is not valid JSON (${(err as Error).message}). Fix or delete it.`,
@@ -57,6 +59,7 @@ export class StateStore {
         },
       );
     }
+    return migrateSkillLocale(stored);
   }
 
   private save(): void {

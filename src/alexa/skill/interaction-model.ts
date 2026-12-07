@@ -1,15 +1,15 @@
 import { BUILT_IN_INTENTS } from "../constants.ts";
+import { LANGUAGES } from "../language/constants.ts";
+import { languageOf } from "../language/locale.ts";
 import type { SkillLocale } from "../types.ts";
-import { validateInvocationName } from "./invocation.ts";
-import { skillLanguage } from "./locale.ts";
 
 export function interactionModel(invocationName: string, locale: SkillLocale): string {
   const model = {
     interactionModel: {
       languageModel: {
-        invocationName: validateInvocationName(invocationName, locale),
+        invocationName,
         intents: [
-          { name: "PlayIntent", samples: skillLanguage(locale).playSamples },
+          { name: "PlayIntent", samples: LANGUAGES[languageOf(locale)].playSamples },
           ...BUILT_IN_INTENTS.map((name) => ({ name, samples: [] })),
         ],
         types: [],

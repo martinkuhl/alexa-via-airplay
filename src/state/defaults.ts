@@ -1,5 +1,4 @@
 import crypto from "node:crypto";
-import { DEFAULT_SKILL_LOCALE } from "../alexa/constants.ts";
 import {
   DEFAULT_INVOCATION_NAME,
   DEFAULT_PRESET,
@@ -17,7 +16,6 @@ export function defaults(): State {
     version: STATE_VERSION,
     signingSecret: newSecret(),
     invocationName: DEFAULT_INVOCATION_NAME,
-    skillLocale: DEFAULT_SKILL_LOCALE,
     receivers: [],
     deviceMap: {},
     preset: DEFAULT_PRESET,

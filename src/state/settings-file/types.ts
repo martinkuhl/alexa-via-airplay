@@ -1,4 +1,3 @@
-import type { SkillLocale } from "../../alexa/types.ts";
 import type { State } from "../types.ts";
 import type { SETTINGS_FORMAT } from "./constants.ts";
 
@@ -12,7 +11,6 @@ export interface ImportSummary {
   exportedAt: string | null;
   publicBaseUrl: string | null;
   invocationName: string;
-  skillLocale: SkillLocale;
   amazonPage: string | null;
   speakers: { name: string; serial: string }[];
   identifiedEchos: number;

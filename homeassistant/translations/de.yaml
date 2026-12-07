@@ -42,9 +42,9 @@ configuration:
   launch_phrase:
     name: Startbefehl
     description: >-
-      Ersetzt den Satz, mit dem die Bridge den Skill auf einem Echo startet.
+      Ersetzt den Satz, mit dem die Bridge den Skill auf jedem Echo startet.
       {name} steht für den Aufrufnamen, zum Beispiel "starte {name}". Leer lassen:
-      der Satz folgt der Skill-Sprache aus der Weboberfläche ("öffne {name}" auf
+      der Satz folgt der Sprache des jeweiligen Echos ("öffne {name}" auf
       Deutsch).
 network:
   8098/tcp: Weboberfläche

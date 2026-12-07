@@ -1,5 +1,4 @@
 import { validateInvocationName } from "../../../alexa/skill/invocation.ts";
-import { isSkillLocale } from "../../../alexa/skill/locale.ts";
 import { normalizeBaseUrl } from "../../../public/url/base-url.ts";
 import { CATCH_UP_MODES } from "../../../airplay/constants.ts";
 import { isObject } from "../../../lib/objects.ts";
@@ -12,6 +11,7 @@ import {
   isAmazonPage,
   isCatchUp,
   isPreset,
+  isSkillLocale,
   isValidIdleTimeout,
   isValidSigningSecret,
 } from "../../validation.ts";
@@ -34,22 +34,19 @@ export function parseSigningSecret(raw: RawState, state: State, problems: Proble
   }
 }
 
-export function parseSkillLocale(raw: RawState, state: State, problems: ProblemList): void {
-  if (raw.skillLocale === undefined) return;
-  if (isSkillLocale(raw.skillLocale)) state.skillLocale = raw.skillLocale;
-  else {
-    problems.add(
-      `skillLocale: "${String(raw.skillLocale)}" is not a skill language the bridge knows`,
-    );
-  }
-}
-
 export function parseInvocationName(raw: RawState, state: State, problems: ProblemList): void {
   if (raw.invocationName === undefined) return;
+  // A backup may hold a German compound word: its languages aren't known here, so allow it.
   const name = problems.attempt("invocationName", () =>
-    validateInvocationName(String(raw.invocationName), state.skillLocale),
+    validateInvocationName(String(raw.invocationName), true),
   );
   if (name) state.invocationName = name;
+}
+
+export function parseEchoLocale(raw: RawState, state: State, problems: ProblemList): void {
+  if (raw.echoLocale === undefined || raw.echoLocale === null) return;
+  if (isSkillLocale(raw.echoLocale)) state.echoLocale = raw.echoLocale;
+  else problems.add(`echoLocale: "${String(raw.echoLocale)}" is not an Alexa language`);
 }
 
 export function parsePublicUrl(raw: RawState, state: State, problems: ProblemList): void {

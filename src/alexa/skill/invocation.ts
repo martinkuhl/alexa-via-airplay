@@ -1,45 +1,78 @@
+import { INVOCATION_WORD, MAX_INVOCATION_NAME_LENGTH, UNSPACED_SCRIPT } from "../constants.ts";
 import {
-  INVOCATION_NAME_PLACEHOLDER,
-  MAX_INVOCATION_NAME_LENGTH,
-  RESERVED_INVOCATION_WORDS,
-} from "../constants.ts";
-import type { SkillLanguage, SkillLocale } from "../types.ts";
-import { launchWords, skillLanguage } from "./locale.ts";
+  COMPOUND_WORD_LANGUAGES,
+  LANGUAGES,
+  NAME_PLACEHOLDER,
+  RESERVED_WORDS,
+} from "../language/constants.ts";
+import { languageOf } from "../language/locale.ts";
+import type { SkillLocale } from "../types.ts";
 
-function shapeError({ minWords, word }: SkillLanguage): Error {
-  const letters = word.unicode ? "letters" : "letters a–z";
-  return new Error(
-    minWords > 1
-      ? `The invocation name needs at least two words, using only ${letters} and spaces`
-      : `The invocation name may only use ${letters} and spaces`,
+const LAUNCH_WORDS = Object.values(LANGUAGES).flatMap((language) => language.launchWords);
+
+function normalizeInvocationName(input: string): string {
+  return input.normalize("NFC").trim().toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ");
+}
+
+function hasEnoughWords(words: string[], compoundWord: boolean): boolean {
+  return words.length >= 2 || compoundWord || UNSPACED_SCRIPT.test(words[0]);
+}
+
+// Fork: a single compound word ("klangbrücke") is valid when every skill language allows it.
+export function allowsCompoundWord(locales: readonly SkillLocale[]): boolean {
+  return (
+    locales.length > 0 &&
+    locales.every((locale) => COMPOUND_WORD_LANGUAGES.includes(languageOf(locale)))
   );
 }
 
-function listWords(words: string[]): string {
-  return `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
+function foundIn(name: string, candidates: string[]): string | undefined {
+  const parts = name.split(/[ ']/);
+  return candidates.find((candidate) =>
+    UNSPACED_SCRIPT.test(candidate) ? name.includes(candidate) : parts.includes(candidate),
+  );
 }
 
-export function validateInvocationName(input: string, locale: SkillLocale): string {
-  const language = skillLanguage(locale);
-  const name = input.trim().toLowerCase().replace(/\s+/g, " ");
+export function validateInvocationName(input: string, compoundWord = false): string {
+  const name = normalizeInvocationName(input);
   const words = name.split(" ");
-  const shapeOk = words.length >= language.minWords && words.every((w) => language.word.test(w));
-  if (!shapeOk || name.length > MAX_INVOCATION_NAME_LENGTH) throw shapeError(language);
-  const forbidden = [...RESERVED_INVOCATION_WORDS, ...launchWords(language)];
-  if (words.some((w) => forbidden.includes(w))) {
-    throw new Error(`The invocation name must not contain ${listWords(forbidden)}`);
+  if (
+    !name ||
+    name.length > MAX_INVOCATION_NAME_LENGTH ||
+    !words.every((word) => INVOCATION_WORD.test(word)) ||
+    !hasEnoughWords(words, compoundWord)
+  ) {
+    const shape = compoundWord ? "two words or one compound word" : "at least two words";
+    throw new Error(
+      `The invocation name needs ${shape}, using only letters, apostrophes and spaces`,
+    );
+  }
+  const reserved = foundIn(name, RESERVED_WORDS);
+  if (reserved) {
+    throw new Error(
+      `The invocation name must not contain "${reserved}": it's a wake word or a word Alexa reserves`,
+    );
   }
   return name;
 }
 
+export function validateNewInvocationName(input: string, compoundWord = false): string {
+  const name = validateInvocationName(input, compoundWord);
+  const launchWord = foundIn(name, LAUNCH_WORDS);
+  if (launchWord) {
+    throw new Error(
+      `The invocation name must not contain "${launchWord}": Alexa uses it to start skills`,
+    );
+  }
+  return name;
+}
+
+// Fork: `override` is LAUNCH_PHRASE / the app's launch_phrase option, used for every Echo.
 export function launchPhrase(
   invocationName: string,
   locale: SkillLocale,
-  template?: string,
+  override?: string,
 ): string {
-  const name = validateInvocationName(invocationName, locale);
-  return (template ?? skillLanguage(locale).launch).replace(
-    INVOCATION_NAME_PLACEHOLDER,
-    () => name,
-  );
+  const template = override ?? LANGUAGES[languageOf(locale)].launch;
+  return template.replace(NAME_PLACEHOLDER, () => invocationName);
 }

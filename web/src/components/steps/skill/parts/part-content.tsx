@@ -10,26 +10,18 @@ export function SkillPartContent({
   part,
   skill,
   invocationName,
-  skillLocale,
-  amazonPage,
+  skillLocales,
 }: {
   part: SkillPart;
   skill: SkillResponse | null;
   invocationName: string;
-  skillLocale: SkillLocale;
-  amazonPage: string | null;
+  skillLocales: SkillLocale[];
 }) {
   switch (part) {
     case "create":
-      return <CreatePart skillLocale={skillLocale} amazonPage={amazonPage} />;
+      return <CreatePart primaryLocale={skillLocales[0]} />;
     case "interaction-model":
-      return (
-        <InteractionModelPart
-          skill={skill}
-          invocationName={invocationName}
-          skillLocale={skillLocale}
-        />
-      );
+      return <InteractionModelPart skill={skill} invocationName={invocationName} />;
     case "audio-player":
       return <AudioPlayerPart />;
     case "code":

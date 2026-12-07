@@ -40,7 +40,7 @@ and the security model.
 | Path             | Contents                                                                                  |
 | ---------------- | ----------------------------------------------------------------------------------------- |
 | `src/airplay/`   | Shairport receivers, MQTT events, PCM/MP3 pipeline, host checks, Avahi/NQPTP              |
-| `src/alexa/`     | Amazon control (`alexa-remote2`), device models, skill code and interaction model         |
+| `src/alexa/`     | Amazon control (`alexa-remote2`), device models, languages, skill code and model          |
 | `src/bridge/`    | The `Bridge` class, receiver pool, sessions, volume sync, speaker tests                   |
 | `src/public/`    | Public stream server, request signing, home-IP checks, public URL check                   |
 | `src/state/`     | Persisted state, presets, validation, settings import/export                              |
@@ -116,10 +116,11 @@ BRIDGE_URL=http://localhost:8098 pnpm dev:web
   nothing.
 - Changing the stream URL format or signing breaks every pasted skill; the user would have
   to paste the code again.
-- The launch phrase, sample utterances, help text and invocation-name rules come from the
-  per-language table `SKILL_LANGUAGES` in `src/alexa/constants.ts`. The skill language is stored
-  in the state (`skillLocale`, default `en-US`), because `triggerEcho` starts every playback with
-  that phrase.
+- Languages follow upstream: each Echo's locale comes from Amazon, `echoLocale` in the state
+  overrides it, and phrases and rules live in `src/alexa/language/constants.ts`. Fork additions,
+  kept small so upstream merges stay easy: the Amazon site's language when Amazon doesn't report
+  an Echo's locale, single German compound words as invocation names, `LAUNCH_PHRASE`, and
+  `src/state/legacy.ts`, which turns the fork's old `skillLocale` into `echoLocale`.
 - Amazon's API used by `alexa-remote2` is unofficial. Keep its version pinned.
 - Renovate (`.github/renovate.json`) merges tooling, Actions and Node build-image updates on its
   own once CI (`.github/workflows/ci.yaml`) passes. `@types/node` follows `engines.node`.

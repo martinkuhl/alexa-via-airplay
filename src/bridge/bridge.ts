@@ -5,7 +5,9 @@ import { airplayDeviceIdFor } from "../airplay/receiver/ids.ts";
 import { SystemServices } from "../airplay/system/services.ts";
 import type { Check } from "../airplay/types.ts";
 import { AlexaController } from "../alexa/controller/controller.ts";
+import { resolveLocale, siteLocale, skillLocales } from "../alexa/language/locale.ts";
 import { launchPhrase } from "../alexa/skill/invocation.ts";
+import type { AlexaDevice, SkillLocale } from "../alexa/types.ts";
 import { dataPath } from "../config/config.ts";
 import { ALEXA_SESSION_FILE, STATE_FILE } from "../config/constants.ts";
 import type { Config } from "../config/types.ts";
@@ -146,6 +148,25 @@ export class Bridge extends EventEmitter {
     return this.tests.has(serial);
   }
 
+  private device(serial: string): AlexaDevice | undefined {
+    return this.alexa.devices().find((d) => d.serial === serial);
+  }
+
+  echoLocale(serial: string): SkillLocale {
+    const { echoLocale, amazonPage } = this.store.get();
+    return resolveLocale(this.device(serial)?.locale, echoLocale, siteLocale(amazonPage));
+  }
+
+  skillLocales(): SkillLocale[] {
+    const { receivers, echoLocale, amazonPage } = this.store.get();
+    return skillLocales(
+      this.alexa.devices(),
+      receivers.map((r) => r.serial),
+      echoLocale,
+      siteLocale(amazonPage),
+    );
+  }
+
   allowStream(serial: string): void {
     this.lastTriggerAt.set(serial, Date.now());
   }
@@ -168,7 +189,7 @@ export class Bridge extends EventEmitter {
   async addReceiver(serial: string, name?: string): Promise<ReceiverEntry> {
     const existing = this.store.get().receivers.find((r) => r.serial === serial);
     if (existing) return existing;
-    const device = this.alexa.devices().find((d) => d.serial === serial);
+    const device = this.device(serial);
     if (!device) throw new Error("Unknown Echo. Sign in to Amazon and refresh the device list.");
     const usedPorts = this.store.get().receivers.map((r) => r.port);
     const entry: ReceiverEntry = {
@@ -205,9 +226,9 @@ export class Bridge extends EventEmitter {
     if (!this.mapper.isMapped(serial)) await this.waitForMappingTurn(serial);
     this.mapper.noteTrigger(serial);
     this.lastTriggerAt.set(serial, Date.now());
-    const { invocationName, skillLocale } = this.store.get();
-    const phrase = launchPhrase(invocationName, skillLocale, this.config.launchPhrase);
-    this.log.info("triggering Echo", { serial, phrase });
+    const locale = this.echoLocale(serial);
+    const phrase = launchPhrase(this.store.get().invocationName, locale, this.config.launchPhrase);
+    this.log.info("triggering Echo", { serial, locale, phrase });
     await this.alexa.textCommand(serial, phrase);
     return { mapped: this.mapper.isMapped(serial) };
   }

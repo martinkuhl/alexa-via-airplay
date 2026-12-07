@@ -1,18 +1,9 @@
+import type { LANGUAGES, LOCALES } from "./language/constants.ts";
 import type { EventEmitter } from "node:events";
-import type { SKILL_LOCALES } from "./constants.ts";
-
-export type SkillLocale = keyof typeof SKILL_LOCALES;
-
-export interface SkillLanguage {
-  launch: string;
-  playSamples: string[];
-  help: string;
-  minWords: number;
-  word: RegExp;
-}
 
 export interface AlexaDeviceRaw {
   serialNumber: string;
+  preferences?: { locale?: string };
   accountName: string;
   deviceType: string;
   deviceFamily: string;
@@ -46,6 +37,7 @@ export interface AlexaDevice {
   type: string;
   model: string | null;
   online: boolean;
+  locale: SkillLocale | null;
 }
 
 export type AlexaState =
@@ -78,5 +70,20 @@ export type SendCommand = (serial: string, command: string, value: unknown) => P
 export interface SkillOptions {
   publicBaseUrl: string;
   secret: string;
-  invocationName: string;
+}
+
+export type SkillLocale = keyof typeof LOCALES;
+
+export type Language = keyof typeof LANGUAGES;
+
+export interface LocaleInfo {
+  name: string;
+  language: Language;
+}
+
+export interface LanguageText {
+  launch: string;
+  launchWords: string[];
+  playSamples: string[];
+  help: string;
 }

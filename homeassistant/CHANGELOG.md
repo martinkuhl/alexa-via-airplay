@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Each Echo starts the skill in its own language, which the bridge reads from your Amazon account, so Echos in different languages work side by side ([upstream #3](https://github.com/btreitz/alexa-via-airplay/pull/3)). Step 3 lists every language the skill needs, each with its own interaction model: add any missing language to the skill and paste its model. A language other than English (US) that you chose before stays set under **Settings → Language**; pick **Each Echo's own language** there to switch.
+- Invocation names may contain apostrophes. New names can't contain the wake words "computer" or "ziggy", or words Alexa uses to start skills; saved names keep working.
 - The Amazon sign-in survives a network outage: when the regular session renewal fails, the bridge retries by itself after 1, 5, 15 and then every 60 minutes. Before, the Echos stopped starting by themselves until you signed in again ([upstream #4](https://github.com/btreitz/alexa-via-airplay/pull/4)).
 
 ## 0.1.3

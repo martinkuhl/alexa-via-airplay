@@ -1,9 +1,7 @@
 import { CATCH_UP_MODES } from "../../../airplay/constants.ts";
-import { SKILL_LOCALES } from "../../../alexa/constants.ts";
-import { validateInvocationName } from "../../../alexa/skill/invocation.ts";
-import { isSkillLocale } from "../../../alexa/skill/locale.ts";
+import { SKILL_LOCALES } from "../../../alexa/language/constants.ts";
+import { allowsCompoundWord, validateNewInvocationName } from "../../../alexa/skill/invocation.ts";
 import type { Bridge } from "../../../bridge/bridge.ts";
-import { errorMessage } from "../../../lib/errors.ts";
 import { normalizeBaseUrl } from "../../../public/url/base-url.ts";
 import { PRESETS } from "../../../state/constants.ts";
 import { applyPreset } from "../../../state/presets.ts";
@@ -12,6 +10,7 @@ import {
   IDLE_TIMEOUT_RANGE,
   isCatchUp,
   isPreset,
+  isSkillLocale,
   isValidIdleTimeout,
 } from "../../../state/validation.ts";
 import { HttpError } from "../../http/http-error.ts";
@@ -31,33 +30,11 @@ function publicUrlChange(bridge: Bridge, value: unknown): StateChange {
   };
 }
 
-function skillChanges(body: Body, current: State): StateChange[] {
-  if (body.invocationName === undefined && body.skillLocale === undefined) return [];
-  const locale = body.skillLocale ?? current.skillLocale;
-  if (!isSkillLocale(locale)) {
-    throw new HttpError(
-      400,
-      `Skill language must be one of ${Object.keys(SKILL_LOCALES).join(", ")}`,
-    );
+function echoLocaleChange(value: unknown): StateChange {
+  if (value !== null && !isSkillLocale(value)) {
+    throw new HttpError(400, `Echo language must be null or one of ${SKILL_LOCALES.join(", ")}`);
   }
-  if (body.invocationName !== undefined) {
-    const name = validateInvocationName(String(body.invocationName), locale);
-    return [
-      (s) => {
-        s.skillLocale = locale;
-        s.invocationName = name;
-      },
-    ];
-  }
-  try {
-    validateInvocationName(current.invocationName, locale);
-  } catch (err) {
-    throw new HttpError(
-      409,
-      `"${current.invocationName}" doesn't work in ${SKILL_LOCALES[locale]}: ${errorMessage(err)}. Change the invocation name first.`,
-    );
-  }
-  return [(s) => (s.skillLocale = locale)];
+  return (s) => (s.echoLocale = value ?? undefined);
 }
 
 function presetChanges(body: Body, current: State): StateChange[] {
@@ -89,7 +66,12 @@ function presetChanges(body: Body, current: State): StateChange[] {
 export function settingsChanges(bridge: Bridge, body: Body): StateChange[] {
   const changes: StateChange[] = [];
   if (body.publicBaseUrl !== undefined) changes.push(publicUrlChange(bridge, body.publicBaseUrl));
-  changes.push(...skillChanges(body, bridge.store.get()));
+  if (body.invocationName !== undefined) {
+    const compoundWord = allowsCompoundWord(bridge.skillLocales());
+    const name = validateNewInvocationName(String(body.invocationName), compoundWord);
+    changes.push((s) => (s.invocationName = name));
+  }
+  if (body.echoLocale !== undefined) changes.push(echoLocaleChange(body.echoLocale));
   changes.push(...presetChanges(body, bridge.store.get()));
   for (const key of ["restrictToHomeIp", "forwardVolume"] as const) {
     if (body[key] === undefined) continue;

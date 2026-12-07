@@ -1,12 +1,12 @@
 import { URL_TTL_SECONDS } from "../../public/constants.ts";
-import { DEFAULT_SKILL_LOCALE, SKILL_LOCALES, SKILL_REPORT_TIMEOUT_MS } from "../constants.ts";
-import type { SkillLocale, SkillOptions } from "../types.ts";
+import { SKILL_REPORT_TIMEOUT_MS } from "../constants.ts";
+import { LANGUAGES } from "../language/constants.ts";
+import type { SkillOptions } from "../types.ts";
 import { streamUrl } from "../../public/url/base-url.ts";
-import { skillLanguage } from "./locale.ts";
 
-function helpTexts(): Record<string, string> {
-  const locales = Object.keys(SKILL_LOCALES) as SkillLocale[];
-  return Object.fromEntries(locales.map((locale) => [locale, skillLanguage(locale).help]));
+function helpTexts(): string {
+  const texts = Object.fromEntries(Object.entries(LANGUAGES).map(([code, l]) => [code, l.help]));
+  return JSON.stringify(texts, null, 2);
 }
 
 // The developer console rejects optional chaining and the runtime is Node 16: keep the generated code plain ES5-style.
@@ -22,8 +22,7 @@ var STREAM_URL = ${JSON.stringify(streamUrl(publicBaseUrl))};
 var SECRET = ${JSON.stringify(secret)};
 var URL_TTL_SECONDS = ${URL_TTL_SECONDS};
 var REPORT_TIMEOUT_MS = ${SKILL_REPORT_TIMEOUT_MS};
-var DEFAULT_LOCALE = ${JSON.stringify(DEFAULT_SKILL_LOCALE)};
-var HELP = ${JSON.stringify(helpTexts(), null, 2)};
+var HELP = ${helpTexts()};
 
 function deviceSuffix(event) {
   var system = (event.context && event.context.System) || {};
@@ -101,12 +100,12 @@ function say(text) {
   return { version: "1.0", response: { shouldEndSession: true, outputSpeech: { type: "PlainText", text: text } } };
 }
 
-function helpText(event) {
-  var locale = (event.request && event.request.locale) || DEFAULT_LOCALE;
-  return HELP[locale] || HELP[DEFAULT_LOCALE];
-}
-
 var EMPTY = { version: "1.0", response: {} };
+
+function help(event) {
+  var locale = (event.request && event.request.locale) || "";
+  return say(HELP[locale.slice(0, 2)] || HELP.en);
+}
 
 function pauseByUser(event) {
   return report(event, "paused").then(stop);
@@ -127,7 +126,7 @@ function onIntent(event, intentName) {
     case "AMAZON.CancelIntent":
       return pauseByUser(event);
     case "AMAZON.HelpIntent":
-      return say(helpText(event));
+      return help(event);
     default:
       return EMPTY;
   }

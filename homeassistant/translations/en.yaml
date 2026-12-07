@@ -40,9 +40,9 @@ configuration:
   launch_phrase:
     name: Launch phrase
     description: >-
-      Replaces the phrase the bridge uses to start the skill on an Echo. {name}
+      Replaces the phrase the bridge uses to start the skill on every Echo. {name}
       stands for the invocation name, for example "starte {name}". Leave empty to
-      follow the skill language set in the web UI ("open {name}" in English).
+      follow each Echo's language ("open {name}" in English).
 network:
   8098/tcp: Web interface
   8099/tcp: Public stream
