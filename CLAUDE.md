@@ -123,6 +123,8 @@ BRIDGE_URL=http://localhost:8098 pnpm dev:web
 - Amazon's API used by `alexa-remote2` is unofficial. Keep its version pinned.
 - Renovate (`.github/renovate.json`) merges tooling, Actions and Node build-image updates on its
   own once CI (`.github/workflows/ci.yaml`) passes. `@types/node` follows `engines.node`.
+- CI also runs the generated skill code on Node 16 (the Alexa-hosted runtime) and smoke-tests the
+  image: AirPlay binaries, `/api/health`, and a 404 for unsigned requests on the public port.
 - `tsc` is TypeScript 7 (the alias `@typescript/native`). The name `typescript` points to
   `@typescript/typescript6`, because typescript-eslint and Next.js still need the 6.0 compiler API.
   Drop that alias once they support TypeScript 7.

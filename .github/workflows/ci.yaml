@@ -23,6 +23,41 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
 
+  skill:
+    name: Skill on Node 16
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: Generate skill code
+        run: |
+          mkdir -p "$RUNNER_TEMP/skill"
+          node --input-type=module -e '
+            import { skillIndexJs } from "./src/alexa/skill/index-js.ts";
+            process.stdout.write(skillIndexJs({ publicBaseUrl: "https://bridge.example.com", secret: "ci" }));
+          ' > "$RUNNER_TEMP/skill/index.js"
+      # Alexa-hosted skills run on Node 16.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 16
+      - name: Run the skill like the Alexa-hosted runtime
+        working-directory: ${{ runner.temp }}/skill
+        run: |
+          node --version
+          node --check index.js
+          node -e '
+            const assert = require("assert");
+            require("./index.js").handler({ request: { type: "LaunchRequest" } }).then((res) => {
+              const url = res.response.directives[0].audioItem.stream.url;
+              assert.match(url, /^https:\/\/bridge\.example\.com\/play\.mp3\?d=.+&exp=\d+&sig=.+$/);
+              console.log("LaunchRequest ->", url);
+            });
+          '
+
   image:
     strategy:
       fail-fast: false
@@ -46,5 +81,29 @@ jobs:
           context: .
           platforms: ${{ matrix.platform }}
           push: false
+          load: true
+          tags: alexa-via-airplay:ci
           cache-from: type=gha,scope=${{ matrix.arch }}
           cache-to: ${{ github.event_name == 'push' && format('type=gha,mode=max,scope={0}', matrix.arch) || '' }}
+      - name: AirPlay binaries run
+        run: |
+          docker run --rm --entrypoint shairport-sync alexa-via-airplay:ci -V
+          docker run --rm --entrypoint nqptp alexa-via-airplay:ci -V
+      - name: Start the bridge
+        run: |
+          docker run -d --name bridge -p 8098:8098 -p 8099:8099 \
+            -e MANAGE_RECEIVERS=false alexa-via-airplay:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8098/api/health && exit 0
+            sleep 1
+          done
+          exit 1
+      - name: UI is served
+        run: curl -fsS http://127.0.0.1:8098/ | grep -qi '<html'
+      - name: Public port refuses unsigned requests with 404
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8099/play.mp3)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8099/)" = 404
+      - name: Bridge logs
+        if: always()
+        run: docker logs bridge || true
