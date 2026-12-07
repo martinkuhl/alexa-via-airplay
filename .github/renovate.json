@@ -58,6 +58,12 @@
       "automerge": true
     },
     {
+      "description": "The skill job runs on Node 16 like Alexa-hosted skills: raised only when Amazon's runtime moves",
+      "matchDepTypes": ["uses-with"],
+      "matchCurrentValue": "16",
+      "enabled": false
+    },
+    {
       "description": "Types follow engines.node (>=22.18)",
       "matchPackageNames": ["@types/node"],
       "allowedVersions": "<23"

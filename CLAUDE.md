@@ -40,7 +40,7 @@ and the security model.
 | Path             | Contents                                                                                  |
 | ---------------- | ----------------------------------------------------------------------------------------- |
 | `src/airplay/`   | Shairport receivers, MQTT events, PCM/MP3 pipeline, host checks, Avahi/NQPTP              |
-| `src/alexa/`     | Amazon control (`alexa-remote2`), device models, skill code and interaction model         |
+| `src/alexa/`     | Amazon control (`alexa-remote2`), device models, languages, skill code and model          |
 | `src/bridge/`    | The `Bridge` class, receiver pool, sessions, volume sync, speaker tests                   |
 | `src/public/`    | Public stream server, request signing, home-IP checks, public URL check                   |
 | `src/state/`     | Persisted state, presets, validation, settings import/export                              |
@@ -116,13 +116,16 @@ BRIDGE_URL=http://localhost:8098 pnpm dev:web
   nothing.
 - Changing the stream URL format or signing breaks every pasted skill; the user would have
   to paste the code again.
-- The launch phrase, sample utterances, help text and invocation-name rules come from the
-  per-language table `SKILL_LANGUAGES` in `src/alexa/constants.ts`. The skill language is stored
-  in the state (`skillLocale`, default `en-US`), because `triggerEcho` starts every playback with
-  that phrase.
+- Languages follow upstream: each Echo's locale comes from Amazon, `echoLocale` in the state
+  overrides it, and phrases and rules live in `src/alexa/language/constants.ts`. Fork additions,
+  kept small so upstream merges stay easy: the Amazon site's language when Amazon doesn't report
+  an Echo's locale, single German compound words as invocation names, `LAUNCH_PHRASE`, and
+  `src/state/legacy.ts`, which turns the fork's old `skillLocale` into `echoLocale`.
 - Amazon's API used by `alexa-remote2` is unofficial. Keep its version pinned.
 - Renovate (`.github/renovate.json`) merges tooling, Actions and Node build-image updates on its
   own once CI (`.github/workflows/ci.yaml`) passes. `@types/node` follows `engines.node`.
+- CI also runs the generated skill code on Node 16 (the Alexa-hosted runtime) and smoke-tests the
+  image: AirPlay binaries, `/api/health`, and a 404 for unsigned requests on the public port.
 - `tsc` is TypeScript 7 (the alias `@typescript/native`). The name `typescript` points to
   `@typescript/typescript6`, because typescript-eslint and Next.js still need the 6.0 compiler API.
   Drop that alias once they support TypeScript 7.
@@ -135,6 +138,12 @@ BRIDGE_URL=http://localhost:8098 pnpm dev:web
 - The release tag must equal `version` in `homeassistant/config.yaml`; the workflow refuses to
   publish the images otherwise. Supervisor pulls the multi-arch image `ghcr.io/<owner>/alexa-via-airplay:<version>`
   (a manifest over the per-arch `<version>-amd64` and `<version>-aarch64` images).
+
+## Pull requests
+
+Every PR description follows [.github/pull_request_template.md](.github/pull_request_template.md):
+**Summary** (one paragraph), **Why** (the core problem or purpose in plain words) and
+**Evidence** (the tests, by file and name, that prove the change works). No checklist.
 
 ## Never commit
 

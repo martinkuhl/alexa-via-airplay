@@ -1,28 +1,21 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { skillLanguage } from "@bridge/alexa/skill/locale.ts";
 import { Disclosure } from "@/components/common/layout/disclosure";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useBridge } from "@/hooks/use-bridge";
 import { useSyncedState } from "@/hooks/use-synced-state";
-import { api, type SkillLocale } from "@/lib/api";
-
-function nameRule(skillLocale: SkillLocale): string {
-  const words = skillLanguage(skillLocale).minWords > 1 ? "Two or more words" : "One or more words";
-  return `${words} in the language of your Echos that no other skill uses.`;
-}
+import { api } from "@/lib/api";
+import { quotedList } from "@/lib/format";
 
 export function InvocationNameForm({
   invocationName,
-  skillLocale,
-  launchPhrase,
+  launchPhrases,
 }: {
   invocationName: string;
-  skillLocale: SkillLocale;
-  launchPhrase: string | undefined;
+  launchPhrases: string[];
 }) {
   const { run } = useBridge();
   const [name, setName, form] = useSyncedState(invocationName);
@@ -55,8 +48,10 @@ export function InvocationNameForm({
             </Button>
           </div>
           <FieldDescription>
-            {nameRule(skillLocale)}{" "}
-            {launchPhrase && <>The bridge says &quot;{launchPhrase}&quot; to start the skill. </>}
+            Two or more words that no other skill uses, in the language of your Echos. If all your
+            Echos speak German, one compound word such as “klangbrücke” works too.
+            {launchPhrases.length > 0 &&
+              ` The bridge says ${quotedList(launchPhrases)} to start the skill.`}{" "}
             After a change, paste the interaction model again.
           </FieldDescription>
         </Field>

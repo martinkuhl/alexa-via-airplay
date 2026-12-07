@@ -22,8 +22,8 @@ export type {
   ReceiverStatus,
   ReceiverView,
   RequestRecord,
-  SessionSnapshot,
   SkillLocale,
+  SessionSnapshot,
 };
 export type { ImportSummary, SettingsFile } from "../state/settings-file/types.ts";
 
@@ -32,7 +32,7 @@ export interface Settings {
   publicBaseUrlFromEnv: boolean;
   publicUrlVerifiedAt: string | null;
   invocationName: string;
-  skillLocale: SkillLocale;
+  echoLocale: SkillLocale | null;
   preset: Preset;
   idleTimeoutSeconds: number;
   forwardVolume: boolean;
@@ -46,6 +46,7 @@ export interface StatusResponse {
   amazonPage: string | null;
   amazonPages: readonly string[];
   settings: Settings;
+  skillLocales: SkillLocale[];
   publicAccess: {
     homeIp: HomeIpStatus;
     restrictToHomeIp: boolean;
@@ -69,20 +70,23 @@ export interface DeviceView extends AlexaDevice {
   selected: boolean;
 }
 
+export interface SkillLanguage {
+  locale: SkillLocale;
+  launchPhrase: string;
+  interactionModel: string;
+}
+
 export interface SkillResponse {
   streamUrl: string;
   invocationName: string;
-  skillLocale: SkillLocale;
-  launchPhrase: string;
   indexJs: string;
-  interactionModel: string;
+  languages: SkillLanguage[];
 }
 
 export type SettingsUpdate = Partial<
   Pick<
     Settings,
     | "invocationName"
-    | "skillLocale"
     | "preset"
     | "idleTimeoutSeconds"
     | "forwardVolume"
@@ -91,6 +95,7 @@ export type SettingsUpdate = Partial<
   >
 > & {
   publicBaseUrl?: string | null;
+  echoLocale?: SkillLocale | null;
 };
 
 export interface ApiError {

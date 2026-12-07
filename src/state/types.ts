@@ -20,7 +20,7 @@ export interface State {
   signingSecret: string;
   publicBaseUrl?: string;
   invocationName: string;
-  skillLocale: SkillLocale;
+  echoLocale?: SkillLocale;
   amazonPage?: string;
   receivers: ReceiverEntry[];
   deviceMap: Record<string, string>;

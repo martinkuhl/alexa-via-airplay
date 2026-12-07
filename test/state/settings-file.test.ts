@@ -12,8 +12,8 @@ function sample(): State {
     publicBaseUrl: "https://airplay.example.com",
     publicUrlVerifiedAt: "2026-10-20T10:00:00.000Z",
     amazonPage: "amazon.de",
-    invocationName: "meine klangbrücke",
-    skillLocale: "de-DE",
+    invocationName: "my sound bridge",
+    echoLocale: "de-DE",
     preset: "custom",
     idleTimeoutSeconds: 90,
     forwardVolume: false,
@@ -46,27 +46,6 @@ test("missing optional values get their defaults", () => {
   assert.equal(state.restrictToHomeIp, true);
   assert.deepEqual(state.receivers, []);
   assert.equal(state.publicBaseUrl, undefined);
-  assert.equal(state.skillLocale, "en-US");
-});
-
-test("the invocation name is checked against the imported skill language", () => {
-  const { signingSecret } = sample();
-  const { state, summary } = parseSettingsFile({
-    signingSecret,
-    skillLocale: "de-DE",
-    invocationName: "Klangbrücke",
-  });
-  assert.equal(state.skillLocale, "de-DE");
-  assert.equal(state.invocationName, "klangbrücke");
-  assert.equal(summary.skillLocale, "de-DE");
-  assert.throws(
-    () => parseSettingsFile({ signingSecret, invocationName: "klangbrücke" }),
-    /invocationName: .*letters a–z/,
-  );
-  assert.throws(
-    () => parseSettingsFile({ signingSecret, skillLocale: "xx-XX" }),
-    /skillLocale: "xx-XX" is not a skill language/,
-  );
 });
 
 test("a preset sets its values; settings from before presets get the preset they match", () => {
@@ -128,4 +107,33 @@ test("a missing AirPlay device ID is derived from the serial", () => {
     receivers: [{ serial: "G0922J0624471P3C", name: "Bath", port: 7000 }],
   });
   assert.match(state.receivers[0].airplayDeviceId, /^[0-9A-F]{12}$/);
+});
+
+test("an unknown Echo language is reported", () => {
+  const { signingSecret } = sample();
+  assert.throws(() => parseSettingsFile({ signingSecret, echoLocale: "xx-XX" }), /echoLocale/);
+});
+
+test("a name saved under older, looser rules still imports", () => {
+  const { signingSecret } = sample();
+  const { state } = parseSettingsFile({ signingSecret, invocationName: "start my speaker" });
+  assert.equal(state.invocationName, "start my speaker");
+  assert.throws(() => parseSettingsFile({ signingSecret, invocationName: "alexa's speaker" }));
+});
+
+test("a backup with the fork's single skill language imports it as the override", () => {
+  const { signingSecret } = sample();
+  const german = parseSettingsFile({ signingSecret, skillLocale: "de-DE" }).state;
+  assert.equal(german.echoLocale, "de-DE");
+  assert.equal("skillLocale" in german, false);
+  assert.equal(
+    parseSettingsFile({ signingSecret, skillLocale: "en-US" }).state.echoLocale,
+    undefined,
+  );
+});
+
+test("a German compound word from a backup still imports", () => {
+  const { signingSecret } = sample();
+  const { state } = parseSettingsFile({ signingSecret, invocationName: "Klangbrücke" });
+  assert.equal(state.invocationName, "klangbrücke");
 });

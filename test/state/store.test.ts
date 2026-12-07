@@ -25,3 +25,12 @@ test("a saved preset always has its values", () => {
   const s = load({ preset: "uninterrupted", idleTimeoutSeconds: 90, catchUp: "skip" });
   assert.deepEqual([s.idleTimeoutSeconds, s.catchUp], [60, "off"]);
 });
+
+test("the fork's single skill language becomes the language override", () => {
+  const german = load({ skillLocale: "de-DE" });
+  assert.equal(german.echoLocale, "de-DE");
+  assert.equal("skillLocale" in german, false);
+  assert.equal(load({ skillLocale: "en-US" }).echoLocale, undefined);
+  assert.equal(load({ skillLocale: "de-DE", echoLocale: "fr-FR" }).echoLocale, "fr-FR");
+  assert.equal(load({ skillLocale: "xx-XX" }).echoLocale, undefined);
+});

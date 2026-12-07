@@ -1,5 +1,5 @@
 import path from "node:path";
-import { INVOCATION_NAME_PLACEHOLDER } from "../alexa/constants.ts";
+import { NAME_PLACEHOLDER } from "../alexa/language/constants.ts";
 import { isHomeAssistantApp } from "./addon-options.ts";
 import {
   DEFAULT_AIRPLAY_BASE_PORT,
@@ -27,9 +27,9 @@ function clientIpHeader(): string | null {
 
 function launchPhrase(): string | undefined {
   const template = envString("LAUNCH_PHRASE");
-  if (template !== undefined && !template.includes(INVOCATION_NAME_PLACEHOLDER)) {
+  if (template !== undefined && !template.includes(NAME_PLACEHOLDER)) {
     throw new Error(
-      `LAUNCH_PHRASE must contain ${INVOCATION_NAME_PLACEHOLDER}, e.g. "starte ${INVOCATION_NAME_PLACEHOLDER}", got "${template}"`,
+      `LAUNCH_PHRASE must contain ${NAME_PLACEHOLDER}, e.g. "starte ${NAME_PLACEHOLDER}", got "${template}"`,
     );
   }
   return template;
