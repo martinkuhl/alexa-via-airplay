@@ -5,7 +5,7 @@ ARG NODE_BUILD_IMAGE=node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb6
 
 FROM ${NODE_BUILD_IMAGE} AS build
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm install -g corepack@0.36.0 && corepack enable
+RUN npm install -g corepack@0.37.0 && corepack enable
 WORKDIR /build
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
