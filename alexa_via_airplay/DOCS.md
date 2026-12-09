@@ -7,7 +7,7 @@ explains the Amazon sign-in, the Alexa skill and the public URL in detail.
 ## Installation
 
 1. In Home Assistant, open **Settings → Apps → App store → ⋮ → Repositories** and add
-   `https://github.com/martinkuhl/alexa-via-airplay`.
+   `https://github.com/martinkuhl/ha-repository`.
 2. Install **Alexa via AirPlay** and start it.
 3. Click **Open Web UI** (port 8098) and follow the four steps: public URL, Amazon sign-in,
    your Alexa skill, your Echos.

@@ -1,15 +1,6 @@
-name: Home Assistant app
+name: Deploy
 
 on:
-  push:
-    paths:
-      - homeassistant/**
-      - repository.yaml
-      - .github/workflows/ha-app.yaml
-  pull_request:
-    paths:
-      - homeassistant/**
-      - repository.yaml
   release:
     types:
       - published
@@ -22,24 +13,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: frenck/action-addon-linter@479f4f053b96ed00a83ce2c7d8f858e22475aa98 # v2.21.3
         with:
-          path: ./homeassistant
+          path: ./alexa_via_airplay
 
   prepare:
-    if: github.event_name == 'release'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.check.outputs.version }}
       image: ${{ steps.check.outputs.image }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - id: check
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          configured="$(sed -n 's/^version: *//p' homeassistant/config.yaml | tr -d "\"' ")"
+          configured="$(sed -n 's/^version: *//p' alexa_via_airplay/config.yaml | tr -d "\"' ")"
           if [ "$tag" != "$configured" ]; then
-            echo "Release tag $tag does not match homeassistant/config.yaml version $configured" >&2
+            echo "Release tag $tag does not match alexa_via_airplay/config.yaml version $configured" >&2
             exit 1
           fi
           echo "version=$tag" >> "$GITHUB_OUTPUT"
@@ -111,3 +105,17 @@ jobs:
             --tag "${IMAGE}:latest" \
             "${IMAGE}:${VERSION}-amd64" \
             "${IMAGE}:${VERSION}-aarch64"
+
+  publish:
+    name: Publish to ha-repository
+    needs: [prepare, manifest]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Notify ha-repository
+        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
+        with:
+          token: ${{ secrets.HA_REPOSITORY_TOKEN }}
+          repository: martinkuhl/ha-repository
+          event-type: update
+          client-payload: '{"app": "alexa_via_airplay", "version": "${{ github.event.release.tag_name }}"}'

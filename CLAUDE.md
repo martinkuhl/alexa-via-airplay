@@ -37,19 +37,19 @@ and the security model.
 
 ## Layout
 
-| Path             | Contents                                                                                  |
-| ---------------- | ----------------------------------------------------------------------------------------- |
-| `src/airplay/`   | Shairport receivers, MQTT events, PCM/MP3 pipeline, host checks, Avahi/NQPTP              |
-| `src/alexa/`     | Amazon control (`alexa-remote2`), device models, languages, skill code and model          |
-| `src/bridge/`    | The `Bridge` class, receiver pool, sessions, volume sync, speaker tests                   |
-| `src/public/`    | Public stream server, request signing, home-IP checks, public URL check                   |
-| `src/state/`     | Persisted state, presets, validation, settings import/export                              |
-| `src/ui/`        | LAN HTTP server, router, API routes, static site with CSP                                 |
-| `src/config/`    | Environment variables to `Config`, Home Assistant app options to environment              |
-| `src/lib/`       | Small generic utilities (files, time, numbers, logging, supervised processes)             |
-| `test/`          | Node test runner tests, mirroring `src/`                                                  |
-| `web/`           | Next.js 16 static export, shadcn/ui, Tailwind v4                                          |
-| `homeassistant/` | Home Assistant app: `config.yaml`, translations, `DOCS.md`; `repository.yaml` at the root |
+| Path                 | Contents                                                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------- |
+| `src/airplay/`       | Shairport receivers, MQTT events, PCM/MP3 pipeline, host checks, Avahi/NQPTP              |
+| `src/alexa/`         | Amazon control (`alexa-remote2`), device models, languages, skill code and model          |
+| `src/bridge/`        | The `Bridge` class, receiver pool, sessions, volume sync, speaker tests                   |
+| `src/public/`        | Public stream server, request signing, home-IP checks, public URL check                   |
+| `src/state/`         | Persisted state, presets, validation, settings import/export                              |
+| `src/ui/`            | LAN HTTP server, router, API routes, static site with CSP                                 |
+| `src/config/`        | Environment variables to `Config`, Home Assistant app options to environment              |
+| `src/lib/`           | Small generic utilities (files, time, numbers, logging, supervised processes)             |
+| `test/`              | Node test runner tests, mirroring `src/`                                                  |
+| `web/`               | Next.js 16 static export, shadcn/ui, Tailwind v4                                          |
+| `alexa_via_airplay/` | Home Assistant app: `config.yaml`, translations, `DOCS.md`; `repository.yaml` at the root |
 
 ## Commands
 
@@ -133,11 +133,15 @@ BRIDGE_URL=http://localhost:8098 pnpm dev:web
   A new variable must be added there and to `.env.example`; empty values count as unset.
 - The Home Assistant app runs the same image. Supervisor's options (`/data/options.json`) are
   copied into environment variables by `src/config/addon-options.ts`, never over a variable that is
-  already set. A new user-facing variable also needs an option in `homeassistant/config.yaml`
-  (`options`/`schema`), `homeassistant/translations/en.yaml` and `ADDON_OPTION_ENV`.
-- The release tag must equal `version` in `homeassistant/config.yaml`; the workflow refuses to
+  already set. A new user-facing variable also needs an option in `alexa_via_airplay/config.yaml`
+  (`options`/`schema`), `alexa_via_airplay/translations/en.yaml` and `ADDON_OPTION_ENV`.
+- The release tag must equal `version` in `alexa_via_airplay/config.yaml`; `deploy.yaml` refuses to
   publish the images otherwise. Supervisor pulls the multi-arch image `ghcr.io/<owner>/alexa-via-airplay:<version>`
   (a manifest over the per-arch `<version>-amd64` and `<version>-aarch64` images).
+- After the images are pushed, `deploy.yaml` notifies `martinkuhl/ha-repository` (secret
+  `HA_REPOSITORY_TOKEN`), which copies `alexa_via_airplay/` from the release tag. Users install the
+  app from ha-repository, so release with a commit that bumps `version` and adds the `CHANGELOG.md`
+  entry, then publish the GitHub release `v<version>`.
 
 ## Pull requests
 

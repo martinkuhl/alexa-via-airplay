@@ -10,6 +10,17 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    name: Home Assistant app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: frenck/action-addon-linter@479f4f053b96ed00a83ce2c7d8f858e22475aa98 # v2.21.3
+        with:
+          path: ./alexa_via_airplay
+
   check:
     runs-on: ubuntu-latest
     steps:

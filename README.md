@@ -29,7 +29,7 @@ A small Docker container on your home network runs one AirPlay 2 receiver per Ec
 ## Get started
 
 1. **Make one port reachable over HTTPS**: a Cloudflare Tunnel takes about five minutes. On Home Assistant, use the Cloudflared app, see [below](#home-assistant-public-url-with-the-cloudflared-app).
-2. **Start the container** with `docker compose up -d --build`, or as a Portainer stack. On Home Assistant OS, install it as an app instead: [![Add repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_store.svg)](https://my.home-assistant.io/redirect/supervisor_store/?repository_url=https%3A%2F%2Fgithub.com%2Fmartinkuhl%2Falexa-via-airplay)
+2. **Start the container** with `docker compose up -d --build`, or as a Portainer stack. On Home Assistant OS, install it as an app instead: [![Add repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_store.svg)](https://my.home-assistant.io/redirect/supervisor_store/?repository_url=https%3A%2F%2Fgithub.com%2Fmartinkuhl%2Fha-repository)
 3. **Open the web UI** at `http://<your-server>:8098` and follow the four steps: public URL, Amazon sign-in, your Alexa skill, your Echos.
 
 The **[setup guide](SETUP.md)** takes you through the rest of the setup.
@@ -62,7 +62,7 @@ your router, and Cloudflare serves the HTTPS for you. You need a domain that use
 
 The trusted proxies of this app are separate from the ones in Home Assistant's own HTTP settings,
 which only let Home Assistant itself accept the Cloudflared app. More details, options and known
-limitations are in the app's [documentation](homeassistant/DOCS.md).
+limitations are in the app's [documentation](alexa_via_airplay/DOCS.md).
 
 ## Limitations
 
