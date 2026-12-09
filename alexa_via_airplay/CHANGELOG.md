@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6
+
+- Shairport Sync 5.8.1 (from 5.6.3), with security fixes: stricter checks against memory allocation and out-of-bounds problems from malformed AirPlay data. Shairport Sync now publishes its AirPlay services over mDNS in a new way; all your Echos should still show up in the AirPlay menu as before.
+- The app now lives in the repository [martinkuhl/ha-repository](https://github.com/martinkuhl/ha-repository), together with Vaultwarden. Installs from the alexa-via-airplay repository no longer get updates: export the settings under **Settings → Move to another host**, install the app from ha-repository, import them there and sign in to Amazon again.
+
 ## 0.1.5
 
 - Shairport Sync 5.6.3 (from 5.6), including a security fix for malformed DACP data ([GHSA-vfxr-hxq9-9h35](https://github.com/mikebrady/shairport-sync/security/advisories/GHSA-vfxr-hxq9-9h35)), a fix for AirPlay setup on hosts with many network interfaces, and a fix for audio going silent after about 12.5 hours of play.
