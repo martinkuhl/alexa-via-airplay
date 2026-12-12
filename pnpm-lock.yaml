@@ -259,8 +259,8 @@ importers:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       sugar-high:
-        specifier: ^2.7.0
-        version: 2.7.0
+        specifier: ^2.7.1
+        version: 2.7.1
       tw-animate-css:
         specifier: ^1.4.0
         version: 1.4.0
@@ -4016,8 +4016,8 @@ packages:
       babel-plugin-macros:
         optional: true
 
-  sugar-high@2.7.0:
-    resolution: {integrity: sha512-N9Ed+lQ3lvmWVKf+TBXgp5p2Lfwqx8VIInD8K1BvWvkyLuEZ7mjPB2KFa5vuAs71T4P16hAcI4343Y3pD0zddw==}
+  sugar-high@2.7.1:
+    resolution: {integrity: sha512-zAm12wQjl7Zx41MrOdX5qyFg2QH1y2GOk1K5sccVcStH5HKuCFxWoYEogptPEteF94RiHKBPXJ7CfuIc5IKv0w==}
 
   supports-preserve-symlinks-flag@1.0.0:
     resolution: {integrity: sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==}
@@ -8194,7 +8194,7 @@ snapshots:
     optionalDependencies:
       '@babel/core': 7.29.17
 
-  sugar-high@2.7.0: {}
+  sugar-high@2.7.1: {}
 
   supports-preserve-symlinks-flag@1.0.0: {}
 
