@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "aedes": "^2.1.0",
-    "alexa-remote2": "8.1.1"
+    "alexa-remote2": "9.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
