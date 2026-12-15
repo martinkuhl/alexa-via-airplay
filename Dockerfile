@@ -1,6 +1,6 @@
 # Shairport Sync 5.8.1 and NQPTP 1.2.9 are pinned together by digest: update both
 # deliberately and test multi-instance AirPlay 2 again.
-ARG SHAIRPORT_IMAGE=mikebrady/shairport-sync:5.8.1@sha256:ac209fa7d9d34ada1090a1ea72fc278d08f8c0e5baf6ebaaab1812a6ddb2c1c3
+ARG SHAIRPORT_IMAGE=mikebrady/shairport-sync:5.8.2@sha256:f1529bbaada3cadfb4138200689f738b34be2a5ca8eb8493e1288a8c65b11b35
 ARG NODE_BUILD_IMAGE=node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
 
 FROM ${NODE_BUILD_IMAGE} AS build
