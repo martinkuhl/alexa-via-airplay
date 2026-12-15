@@ -64,7 +64,7 @@
       "enabled": false
     },
     {
-      "description": "Types follow engines.node (>=22.18)",
+      "description": "Types follow engines.node (>=22.19)",
       "matchPackageNames": ["@types/node"],
       "allowedVersions": "<23"
     },
