@@ -77,7 +77,7 @@
     {
       "matchPackageNames": ["alexa-remote2"],
       "prBodyNotes": [
-        "Amazon's API is unofficial: test Amazon sign-in and playback before merging, and check that the `alexa-cookie2` patch in `patches/` still applies."
+        "Amazon's API is unofficial: test Amazon sign-in and playback before merging."
       ]
     }
   ]
