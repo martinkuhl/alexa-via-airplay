@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=22.19"
   },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning src/main.ts",
@@ -19,7 +19,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "aedes": "^1.2.0",
+    "aedes": "^2.1.0",
     "alexa-remote2": "8.1.1"
   },
   "devDependencies": {

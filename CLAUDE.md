@@ -79,7 +79,7 @@ BRIDGE_URL=http://localhost:8098 pnpm dev:web
 
 ## Code conventions
 
-- **TypeScript runs directly on Node ≥ 22.18** (type stripping, no build step for the
+- **TypeScript runs directly on Node ≥ 22.19** (type stripping, no build step for the
   backend). Only erasable syntax: no enums, no namespaces, no constructor parameter
   properties. Relative imports carry the `.ts` extension; type-only imports use
   `import type` / inline `type`.
