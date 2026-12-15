@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.7
+
+- Shairport Sync 5.8.2 (from 5.8.1), with more security fixes against malformed AirPlay data and a fix for an over-strict session check that occasionally caused problems.
+- The Amazon connection uses alexa-remote2 9.0.0 (from 8.1.1). When refreshing the Amazon session fails but the session is still valid, the app keeps using it instead of reporting "Couldn't renew the Amazon session". Signing in to Amazon works as before: the fix that keeps Amazon's sign-in page working through the app is now part of alexa-cookie2 itself.
+- The app's internal event broker (aedes 2.1.0, from 1.2.0) includes a fix for a high-severity denial-of-service issue ([GHSA-pxv9-wgpm-p888](https://github.com/moscajs/aedes/security/advisories/GHSA-pxv9-wgpm-p888)). The broker only accepts connections from the same host.
+- Updated the web interface's framework (Next.js 16.5.1), components (Radix UI) and icons (Lucide).
+
 ## 0.1.6
 
 - Shairport Sync 5.8.1 (from 5.6.3), with security fixes: stricter checks against memory allocation and out-of-bounds problems from malformed AirPlay data. Shairport Sync now publishes its AirPlay services over mDNS in a new way; all your Echos should still show up in the AirPlay menu as before.
