@@ -19,7 +19,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "aedes": "^1.2.0",
+    "aedes": "^1.3.0",
     "alexa-remote2": "8.1.1"
   },
   "devDependencies": {

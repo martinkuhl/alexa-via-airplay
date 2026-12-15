@@ -189,8 +189,8 @@ importers:
   .:
     dependencies:
       aedes:
-        specifier: ^1.2.0
-        version: 1.2.0
+        specifier: ^1.3.0
+        version: 1.3.0
       alexa-remote2:
         specifier: 8.1.1
         version: 8.1.1(debug@4.4.3)
@@ -2023,8 +2023,8 @@ packages:
     resolution: {integrity: sha512-6ufVYbC9qrYC9te/jdVX1nXKSRJpUOi3XGLYWfmHo3ijrieZOX6k2/35LFZaX1E2VL2lV9xtq2NLNalPciuxeg==}
     engines: {node: '>=20'}
 
-  aedes@1.2.0:
-    resolution: {integrity: sha512-fCgK7TzmP2zGYS2iI/RE1tjHAIIqq5MjeOx3bicd89aTWTac+wiaywwIWhQQK6CXS+ml7ssGz8NntKYL5jPaZA==}
+  aedes@1.3.0:
+    resolution: {integrity: sha512-+2n9ZmRzZJNkIjb5O37jE40G+RLwQmesapPKsZ28cdHnWuojst/YHxDlo7SDVlpF/BK+OF4M7WZ+yWRHb+Ep3w==}
     engines: {node: '>=20'}
     peerDependencies:
       aedes-persistence-level: ^9.1.2
@@ -5934,7 +5934,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  aedes@1.2.0:
+  aedes@1.3.0:
     dependencies:
       aedes-packet: 4.0.1
       aedes-persistence: 11.0.0
